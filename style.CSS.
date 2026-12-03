@@ -456,3 +456,105 @@ main {
   color: #d6ad45;
   margin: 8px 0;
 }
+/* WAKAUnduPAY — WORKFLOW OVERSIGHT */
+#headerLoginStatus {
+  margin: 5px auto 0;
+  padding: 6px 10px;
+  max-width: 95%;
+  color: #f3c64e;
+  background: #071b2e;
+  border: 1px solid #c69a36;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+#management-workflows {
+  display: none;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10000 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+  background: #071b2e !important;
+  border: 2px solid #d6ad45 !important;
+  border-radius: 0 !important;
+  color: white;
+}
+
+#management-workflows h2 {
+  color: #d6ad45;
+  font-size: 17px;
+  margin: 5px 0 8px;
+}
+
+#management-workflows .workflow-stats {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+#management-workflows .workflow-stat {
+  padding: 7px;
+  border: 1px solid #c69a36;
+  border-radius: 8px;
+  background: #123f69;
+  font-size: 11px;
+}
+
+#management-workflows .workflow-stat strong {
+  display: block;
+  color: #f3c64e;
+  font-size: 17px;
+}
+
+#management-workflows .workflow-list {
+  height: calc(100dvh - 255px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+#management-workflows .workflow-record {
+  padding: 7px;
+  margin: 5px 0;
+  border: 1px solid #345;
+  border-left: 3px solid #d6ad45;
+  border-radius: 7px;
+  background: #102d47;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#management-workflows button {
+  background: linear-gradient(135deg,#123f69,#071b2e);
+  color: #f3c64e;
+  border: 1px solid #d6ad45;
+  border-radius: 8px;
+  padding: 9px 6px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+#management-workflows .workflow-close {
+  width: 100%;
+  margin-bottom: 8px;
+  color: #071b2e;
+  background: linear-gradient(135deg,#d6ad45,#f3c64e);
+}
+
+#management-workflows .workflow-pages {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#management-workflows .workflow-pages button {
+  flex: 1;
+}
