@@ -1,0 +1,284 @@
+<!-- MANAGEMENT SECTION 2: FINANCE AND OPERATIONS -->
+<section id="management-finance" class="panel">
+  <h2 style="color:#d6ad45;">🏦 FINANCE & OPERATIONS</h2>
+  <p>Monitor financial activity and banking services.</p>
+
+  <div class="grid">
+    <button type="button" class="action"
+      data-open="history">
+      📋 Transaction Oversight
+    </button>
+
+    <button type="button" class="action"
+      data-open="international-banking">
+      🌍 Banking & Wallet Services
+    </button>
+  </div>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
+
+<!-- MANAGEMENT SECTION 3: ADMINISTRATION AND OVERSIGHT -->
+<section id="management-admin" class="panel">
+  <h2 style="color:#d6ad45;">🛡️ ADMINISTRATION & OVERSIGHT</h2>
+  <p>Customer care, reports and platform oversight.</p>
+
+  <div class="grid">
+    <button type="button" class="action"
+      data-open="customer-care">
+      ☎️ Customer Care
+    </button>
+
+    <button type="button" class="action"
+      onclick="loadCentralAdminReports()">
+      📊 Refresh Reports
+    </button>
+
+    <button type="button" class="action"
+      onclick="exportCentralReport('transactions')">
+      📥 Export Transactions
+    </button>
+
+    <button type="button" class="action"
+      onclick="exportCentralReport('chama')">
+      📥 Export Chama Records
+    </button>
+
+    <button type="button" class="action"
+      onclick="exportCentralReport('callbacks')">
+      📥 Export Callback Records
+    </button>
+  </div>
+
+  <div class="service-card">
+    <h3>Platform Overview</h3>
+    <p>Registered Members: <strong id="centralCustomersCount">0</strong></p>
+    <p>Transactions: <strong id="centralTransactionsCount">0</strong></p>
+    <p>Chama Groups: <strong id="centralChamaCount">0</strong></p>
+    <p>Customer Care Requests: <strong id="centralCallbacksCount">0</strong></p>
+    <p id="centralReportStatus" class="result">
+      Reports have not yet been refreshed.
+    </p>
+  </div>
+
+  <div class="service-card">
+    <h3>Registered Members</h3>
+    <div id="centralCustomersTable">No records loaded.</div>
+  </div>
+
+  <div class="service-card">
+    <h3>Transaction Records</h3>
+    <div id="centralTransactionsTable">No records loaded.</div>
+  </div>
+
+  <div class="service-card">
+    <h3>Chama Records</h3>
+    <div id="centralChamaTable">No records loaded.</div>
+  </div>
+
+  <div class="service-card">
+    <h3>Customer Care Requests</h3>
+    <div id="centralCallbacksTable">No records loaded.</div>
+  </div>
+
+  <p style="font-size:12px;color:#d6ad45;">
+    DEMO REPORTING: These reports read records stored in this browser.
+    They are not yet shared across devices or a secure remote financial
+    administration system.
+  </p>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
+
+<!-- CEO CHAMA MANAGEMENT -->
+<section id="ceo-chama-controls" class="panel">
+  <h2 style="color:#d6ad45;">👥 CHAMA MANAGEMENT</h2>
+
+  <div class="service-card">
+    <h4>Chama Group Controls</h4>
+
+    <label for="adminChamaSelect">Select registered Chama</label>
+    <select id="adminChamaSelect">
+      <option value="">Select a Chama</option>
+    </select>
+
+    <p id="adminChamaStatus">
+      Select a Chama to review its status.
+    </p>
+
+    <button type="button" id="deactivateChamaBtn" disabled>
+      🔒 Deactivate Chama
+    </button>
+
+    <button type="button" id="deleteChamaBtn" disabled>
+      🗑️ Delete Chama
+    </button>
+
+    <p style="font-size:12px;color:#b8b8b8;">
+      Chama closure and deletion require financial and membership checks.
+      Historical contributions and records must be preserved.
+    </p>
+  </div>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
+
+<!-- CEO MEMBER ACCOUNT MANAGEMENT -->
+<section id="ceo-member-controls" class="panel">
+  <h2 style="color:#d6ad45;">👤 MEMBER ACCOUNT MANAGEMENT</h2>
+
+  <div class="service-card">
+    <label for="adminMemberSelect">Select registered member</label>
+
+    <select id="adminMemberSelect">
+      <option value="">Loading members...</option>
+    </select>
+
+    <p id="adminMemberStatus">
+      Select a member to view their account status.
+    </p>
+
+    <button type="button" id="deactivateMemberBtn">
+      🔒 Deactivate Member
+    </button>
+
+    <button type="button" id="deleteDeactivatedMemberBtn">
+      🗑️ Delete Deactivated Account
+    </button>
+
+    <p style="font-size:12px;color:#b8b8b8;">
+      Deletion is restricted to deactivated accounts that have no outstanding
+      balances or unresolved obligations. Financial and Chama history must be preserved.
+    </p>
+  </div>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
+
+<!-- CEO PIN RESET MANAGEMENT -->
+<section id="ceo-pin-controls" class="panel">
+  <h2 style="color:#d6ad45;">🔐 PIN RESET APPROVALS</h2>
+
+  <div class="service-card">
+    <h4>Member Forgotten PIN Requests</h4>
+
+    <p>Review and approve or reject member PIN reset requests.</p>
+
+    <div id="ceoPINResetRequests">
+      No PIN reset requests loaded.
+    </div>
+  </div>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
+
+<!-- MEMBER LOGIN -->
+<section id="member-login" class="panel">
+  <h2>👤 WakaunduPay Member Login</h2>
+
+  <form id="memberLoginForm">
+    <label>Registered Phone Number</label>
+    <input id="loginPhone" type="tel" required autocomplete="username" placeholder="Enter registered phone number">
+
+    <label>Member PIN</label>
+    <input id="loginPIN" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="current-password" placeholder="Enter 4-digit PIN">
+
+    <button class="action" type="submit">Member Login</button>
+  </form>
+
+  <p id="memberLoginMessage" class="result"></p>
+  <button type="button" class="action" data-open="forgot-pin">
+    🔐 Forgot Login PIN?
+  </button>
+  <p>
+    New to WakaunduPay?
+    <button type="button" class="action" data-open="register">Register Here</button>
+  </p>
+
+  <button type="button" class="back" data-home>Back to Home</button>
+</section>
+
+<!-- FORGOT LOGIN PIN -->
+<section id="forgot-pin" class="panel">
+  <h2>🔐 Recover WakaunduPay Login PIN</h2>
+
+  <p>Enter your registered phone number to request a PIN reset.</p>
+
+  <form id="forgotPINForm">
+    <label>Registered Phone Number</label>
+    <input id="forgotPINPhone" type="tel" required
+      placeholder="Enter your registered phone number">
+
+    <button type="submit" class="action">
+      Submit PIN Reset Request
+    </button>
+  </form>
+
+  <p id="forgotPINMessage" class="result"></p>
+
+  <div id="approvedPINResetForm" style="display:none;">
+    <h3>CEO Approved — Create New Login PIN</h3>
+
+    <label>New 4-digit PIN</label>
+    <input id="newLoginPIN" type="password"
+      inputmode="numeric" maxlength="4"
+      pattern="[0-9]{4}" autocomplete="new-password">
+
+    <label>Confirm New 4-digit PIN</label>
+    <input id="confirmNewLoginPIN" type="password"
+      inputmode="numeric" maxlength="4"
+      pattern="[0-9]{4}" autocomplete="new-password">
+
+    <button type="button" class="action" id="saveNewLoginPIN">
+      Save New Login PIN
+    </button>
+
+    <p id="newLoginPINMessage" class="result"></p>
+  </div>
+
+  <button type="button" class="back" data-open="member-login">
+    Back to Member Login
+  </button>
+</section>
+
+<!-- REGISTRATION -->
+<section id="register" class="panel">
+  <h2>Create Your Account</h2>
+
+  <form id="registrationForm">
+    <label>Full Name</label>
+    <input id="customerName" required placeholder="Enter full name">
+
+    <label>Profile Photo</label>
+
+    <div style="display:flex;align-items:center;gap:12px;margin:10px 0 16px;">
+      <img
+        id="registrationPhotoPreview"
+        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70'%3E%3Ccircle cx='35' cy='35' r='35' fill='%23123f69'/%3E%3C/svg%3E"
+        alt="Profile preview"
+        style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #c69a36;">
+
+      <div style="flex:1;min-width:0;">
+        <input
+          id="customerPhoto"
+          type="file"
+          accept="image/*"
+          style="width:100%;max-width:100%;">
+        <small>Choose a photo. Maximum 3 MB.</small>
+      </div>
+    </div>
+
+    <label>Phone Number</label>
+    <input id="customerPhone" type="tel" required placeholder="Enter phone number, e.g. 0710320770">
+
+    <label>Identity Document Type</label>
