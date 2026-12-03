@@ -2695,4 +2695,1287 @@ document.querySelectorAll("form[data-demo-form]").forEach(form => {
       if (result) {
         result.textContent =
           (response.message || service + " submitted successfully.") +
-          (response.referen
+          (response.reference ? " Reference: " + response.reference : "");
+      }
+
+      this.reset();
+
+    } catch (error) {
+      if (result) {
+        result.textContent =
+          error.message || "Transaction was not confirmed by the server.";
+      } else {
+        alert(error.message || "Transaction was not confirmed.");
+      }
+
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
+    }
+  });
+});        
+/* MEMBER PIN RECOVERY / RESET */
+
+const resetPINButton = document.getElementById("resetMemberPIN");
+
+if (resetPINButton) {
+  resetPINButton.addEventListener("click", function() {
+    if (currentRole !== "member" || !currentCustomer) {
+      alert("Please log in as a member first.");
+      return;
+    }
+
+    const newPIN = prompt("Create your new 4-digit PIN:");
+
+    if (newPIN === null) return;
+
+    if (!/^\d{4}$/.test(newPIN)) {
+      alert("PIN must contain exactly 4 digits.");
+      return;
+    }
+
+    const confirmPIN = prompt("Confirm your new PIN:");
+
+    if (confirmPIN === null) return;
+
+    if (newPIN !== confirmPIN) {
+      alert("PINs do not match.");
+      return;
+    }
+
+    const index = customers.findIndex(
+      item => item.id === currentCustomer.id
+    );
+
+    if (index === -1) {
+      alert("Member account not found.");
+      return;
+    }
+
+    customers[index].pin = newPIN;
+
+    if (!save("wakaunduCustomers", customers)) {
+      alert("Could not save your new PIN. Please try again.");
+      return;
+    }
+
+    currentCustomer = customers[index];
+    transactionPINAttempts = 0;
+    transactionPINLocked = false;
+    transactionPINVerified = false;
+
+    alert("PIN reset successfully. Your next transaction will ask for your new PIN.");
+  });
+}
+/* FORGOTTEN MEMBER LOGIN PIN REQUEST */
+
+let pendingPINResetMember = null;
+
+const forgotPINForm =
+  document.getElementById("forgotPINForm");
+
+if (forgotPINForm) {
+  forgotPINForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const phone = document.getElementById("forgotPINPhone")
+      .value.trim().replace(/[\s()-]/g, "");
+
+    const message =
+      document.getElementById("forgotPINMessage");
+
+    const resetForm =
+      document.getElementById("approvedPINResetForm");
+
+    pendingPINResetMember = null;
+    resetForm.style.display = "none";
+
+    const member = customers.find(item =>
+      String(item.phone || "")
+        .replace(/[\s()-]/g, "") === phone &&
+      String(item.status || "ACTIVE").toUpperCase() === "ACTIVE"
+    );
+
+    if (!member) {
+      message.textContent =
+        "No active member account was found for that phone number.";
+      return;
+    }
+
+    const requests =
+      getSaved("wakaunduPINResetRequests", []);
+
+    const existingRequest = requests.find(item =>
+      item.memberId === member.id &&
+      ["PENDING", "APPROVED"].includes(
+        String(item.status || "").toUpperCase()
+      )
+    );
+
+    if (existingRequest &&
+        existingRequest.status === "PENDING") {
+      message.textContent =
+        "Your request is awaiting CEO approval.";
+      return;
+    }
+
+    if (existingRequest &&
+        existingRequest.status === "APPROVED") {
+      pendingPINResetMember = member;
+      resetForm.style.display = "block";
+      message.textContent =
+        "Your request is approved. Create your new login PIN below.";
+      return;
+    }
+
+    requests.push({
+      id: "PIN" + Date.now(),
+      memberId: member.id,
+      memberName: member.name,
+      phone: member.phone,
+      status: "PENDING",
+      requestedAt: new Date().toISOString()
+    });
+
+    if (!save("wakaunduPINResetRequests", requests)) {
+      message.textContent =
+        "Could not save your request. Please try again.";
+      return;
+    }
+
+    message.textContent =
+      "Your PIN reset request has been sent for CEO approval.";
+  });
+}
+  /* SAVE NEW MEMBER LOGIN PIN */
+
+const saveNewLoginPINButton =
+  document.getElementById("saveNewLoginPIN");
+
+if (saveNewLoginPINButton) {
+  saveNewLoginPINButton.addEventListener("click", function() {
+
+    const newPIN =
+      document.getElementById("newLoginPIN").value.trim();
+
+    const confirmPIN =
+      document.getElementById("confirmNewLoginPIN").value.trim();
+
+    const result =
+      document.getElementById("newLoginPINMessage");
+
+    if (!pendingPINResetMember) {
+      result.textContent =
+        "Please submit your registered phone number first.";
+      return;
+    }
+
+    if (!/^[0-9]{4}$/.test(newPIN)) {
+      result.textContent =
+        "Enter a valid 4-digit PIN.";
+      return;
+    }
+
+    if (newPIN !== confirmPIN) {
+      result.textContent = "The PINs do not match.";
+      return;
+    }
+
+    const requests =
+      getSaved("wakaunduPINResetRequests", []);
+
+    const request = requests.find(item =>
+      item.memberId === pendingPINResetMember.id &&
+      item.status === "APPROVED"
+    );
+
+    if (!request) {
+      result.textContent =
+        "CEO approval is required before changing your PIN.";
+      return;
+    }
+
+    pendingPINResetMember.pin = newPIN;
+
+    if (!save("wakaunduCustomers", customers)) {
+      result.textContent =
+        "Could not save your new PIN. Please try again.";
+      return;
+    }
+
+    request.status = "COMPLETED";
+    request.completedAt = new Date().toISOString();
+
+    if (!save("wakaunduPINResetRequests", requests)) {
+      result.textContent =
+        "Your PIN was updated, but the request status could not be saved. Contact support.";
+      return;
+    }
+
+    document.getElementById("newLoginPIN").value = "";
+    document.getElementById("confirmNewLoginPIN").value = "";
+
+    document.getElementById("approvedPINResetForm").style.display = "none";
+
+    result.textContent = "Your new login PIN has been saved successfully.";
+
+    pendingPINResetMember = null;
+  });
+}
+/* CEO FORGOTTEN PIN REQUEST MANAGEMENT */
+
+function renderCEOPINResetRequests() {
+  const container =
+    document.getElementById("ceoPINResetRequests");
+
+  if (!container) return;
+
+  if (currentRole !== "ceo") {
+    container.textContent = "CEO access required.";
+    return;
+  }
+
+  const requests =
+    getSaved("wakaunduPINResetRequests", []);
+
+  const pending = requests.filter(item =>
+    item.status === "PENDING"
+  );
+
+  container.replaceChildren();
+
+  if (pending.length === 0) {
+    container.textContent = "No pending PIN reset requests.";
+    return;
+  }
+
+  pending.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "service-card";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Member: " + request.memberName +
+      " | Phone: " + request.phone +
+      " | Requested: " +
+      new Date(request.requestedAt).toLocaleString();
+
+    const approve = document.createElement("button");
+    approve.type = "button";
+    approve.textContent = "Approve PIN Reset";
+
+    const reject = document.createElement("button");
+    reject.type = "button";
+    reject.textContent = "Reject Request";
+
+    approve.addEventListener("click", function() {
+      updatePINResetRequest(request.id, "APPROVED");
+    });
+
+    reject.addEventListener("click", function() {
+      updatePINResetRequest(request.id, "REJECTED");
+    });
+
+    card.append(details, approve, reject);
+    container.appendChild(card);
+  });
+}
+
+function updatePINResetRequest(requestId, newStatus) {
+  if (currentRole !== "ceo") {
+    alert("CEO authorization required.");
+    return;
+  }
+
+  const requests =
+    getSaved("wakaunduPINResetRequests", []);
+
+  const request = requests.find(item =>
+    item.id === requestId &&
+    item.status === "PENDING"
+  );
+
+  if (!request) {
+    alert("This request is no longer pending.");
+    renderCEOPINResetRequests();
+    return;
+  }
+
+  const member = customers.find(item =>
+    item.id === request.memberId
+  );
+
+  if (!member || member.status !== "ACTIVE") {
+    alert("Member account is not active. Request cannot be approved.");
+    return;
+  }
+
+  if (!confirm(
+    newStatus === "APPROVED"
+      ? "Approve the PIN reset request for " + member.name + "?"
+      : "Reject this PIN reset request?"
+  )) return;
+
+  request.status = newStatus;
+  request.reviewedAt = new Date().toISOString();
+
+  if (!save("wakaunduPINResetRequests", requests)) {
+    alert("Could not save the decision.");
+    return;
+  }
+
+  alert(
+    newStatus === "APPROVED"
+      ? "Request approved. The member may now continue the PIN recovery process."
+      : "PIN reset request rejected."
+  );
+
+  renderCEOPINResetRequests();
+}
+/* CUSTOMER CARE CALLBACK REQUEST */
+document.getElementById("callbackForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const phone = document.getElementById("callbackPhone").value.trim();
+  const reason = document.getElementById("callbackReason").value.trim();
+  const result = document.getElementById("callbackMessage");
+
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    result.textContent =
+      "Enter a valid international number, including country code.";
+    return;
+  }
+
+  if (!reason) {
+    result.textContent = "Please tell us how we can help.";
+    return;
+  }
+
+  const requests = getSaved("wakaunduCallbacks", []);
+
+  requests.push({
+    phone,
+    reason,
+    date: new Date().toISOString()
+  });
+
+  if (!save("wakaunduCallbacks", requests)) {
+    result.textContent = "Unable to save this request on this device.";
+    return;
+  }
+
+  result.textContent =
+    "Your callback request has been saved on this device. Admin connection is not yet activated.";
+
+  this.reset();
+});
+
+/* CALL CUSTOMER CARE */
+document.getElementById("callSupport")
+.addEventListener("click", function() {
+  const message = document.getElementById("supportMessage");
+
+  if (!SUPPORT_PHONE) {
+    message.textContent =
+      "Customer Care phone number has not yet been configured. Please contact the administrator.";
+    return;
+  }
+
+  message.textContent = "Connecting to Customer Care...";
+  window.location.href = "tel:" + SUPPORT_PHONE;
+});
+
+/* SHARE MEMBER ACCOUNT DETAILS */
+document.getElementById("shareAccountDetails")
+.addEventListener("click", async function() {
+  if (currentRole !== "member" || !currentCustomer) {
+    alert("Please log in to your member account.");
+    return;
+  }
+
+  const details =
+    "WakaunduPay Global Account Details\n" +
+    "Account Name: " + currentCustomer.name + "\n" +
+    "Account Number: " + currentCustomer.id + "\n" +
+    "Registered Phone: " + currentCustomer.phone + "\n" +
+    "Please use these details for a payment.";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "WakaunduPay Account Details",
+        text: details
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        document.getElementById("receiveMessage").textContent =
+          "Sharing was not completed. Please try again.";
+      }
+    }
+  } else {
+    document.getElementById("receiveMessage").textContent = details;
+  }
+});
+
+/* PREPARE REQUEST MONEY MESSAGE */
+document.getElementById("requestMoneyForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (currentRole !== "member" || !currentCustomer) {
+    document.getElementById("requestMoneyMessage").textContent =
+      "Please log in to your member account.";
+    return;
+  }
+
+  const recipient = document.getElementById("requestPhone").value.trim();
+  const amount = Number(document.getElementById("requestAmount").value);
+  const reason = document.getElementById("requestReason").value.trim();
+
+  if (!recipient || !Number.isFinite(amount) || amount <= 0 || !reason) {
+    document.getElementById("requestMoneyMessage").textContent =
+      "Please enter valid request details.";
+    return;
+  }
+
+  const message =
+    "WakaunduPay Global – Payment Request\n" +
+    "From: " + currentCustomer.name + "\n" +
+    "Account: " + currentCustomer.id + "\n" +
+    "Phone: " + currentCustomer.phone + "\n" +
+    "Requested from: " + recipient + "\n" +
+    "Amount: KSh " + amount.toLocaleString("en-KE") + "\n" +
+    "Reason: " + reason + "\n" +
+    "Please contact the requester to arrange payment.";
+
+  const result = document.getElementById("requestMoneyMessage");
+
+  result.textContent =
+    "Payment request prepared. It has NOT been sent and no payment has been received.";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "WakaunduPay Payment Request",
+        text: message
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        result.textContent += " Sharing could not be completed.";
+      }
+    }
+  } else {
+    result.textContent += "\n\n" + message;
+  }
+});
+/* CEO CHAMA MANAGEMENT SELECTOR */
+const adminChamaSelect =
+  document.getElementById("adminChamaSelect");
+
+const adminChamaStatus =
+  document.getElementById("adminChamaStatus");
+
+const deactivateChamaBtn =
+  document.getElementById("deactivateChamaBtn");
+
+const deleteChamaBtn =
+  document.getElementById("deleteChamaBtn");
+
+function renderAdminChamaOptions() {
+  if (!adminChamaSelect) return;
+
+  adminChamaSelect.replaceChildren();
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "Select a registered Chama";
+  adminChamaSelect.appendChild(firstOption);
+
+  chamaGroups.forEach(group => {
+    const option = document.createElement("option");
+    option.value = group.id;
+    option.textContent =
+      group.name + " (" + (group.status || "ACTIVE") + ")";
+    adminChamaSelect.appendChild(option);
+  });
+
+  updateAdminChamaStatus();
+}
+
+function updateAdminChamaStatus() {
+  const group = chamaGroups.find(item =>
+    item.id === adminChamaSelect.value
+  );
+
+  if (!group) {
+    adminChamaStatus.textContent =
+      "Select a Chama to review its status.";
+
+    deactivateChamaBtn.disabled = true;
+    deleteChamaBtn.disabled = true;
+    return;
+  }
+
+  adminChamaStatus.textContent =
+    "Chama: " + group.name +
+    " | Status: " + group.status;
+
+  deactivateChamaBtn.disabled =
+    currentRole !== "ceo" || group.status !== "ACTIVE";
+
+  deleteChamaBtn.disabled = true;
+}
+
+if (adminChamaSelect) {
+  adminChamaSelect.addEventListener(
+    "change",
+    updateAdminChamaStatus
+  );
+
+  renderAdminChamaOptions();
+}
+/* CEO MEMBER ACCOUNT MANAGEMENT */
+const adminMemberSelect = document.getElementById("adminMemberSelect");
+const adminMemberStatus = document.getElementById("adminMemberStatus");
+const deactivateMemberBtn = document.getElementById("deactivateMemberBtn");
+const deleteDeactivatedMemberBtn =
+  document.getElementById("deleteDeactivatedMemberBtn");
+
+function renderAdminMemberOptions() {
+  if (!adminMemberSelect) return;
+
+  adminMemberSelect.replaceChildren();
+
+  const firstOption = document.createElement("option");
+  firstOption.value = "";
+  firstOption.textContent = "Select a registered member";
+  adminMemberSelect.appendChild(firstOption);
+
+  customers.forEach(customer => {
+    const option = document.createElement("option");
+    option.value = customer.id;
+    option.textContent =
+      (customer.name || "Member") + " — " +
+      (customer.phone || "") + " (" +
+      (customer.status || "ACTIVE") + ")";
+    adminMemberSelect.appendChild(option);
+  });
+
+  updateAdminMemberStatus();
+}
+
+if (adminMemberSelect) {
+  adminMemberSelect.addEventListener("change", updateAdminMemberStatus);
+  renderAdminMemberOptions();
+}
+
+/* DEACTIVATE MEMBER */
+if (deactivateMemberBtn) {
+  deactivateMemberBtn.addEventListener("click", function() {
+    if (currentRole !== "ceo") {
+      alert("CEO / Administrator access required.");
+      return;
+    }
+
+    const member = customers.find(item =>
+      item.id === adminMemberSelect.value
+    );
+
+    if (!member || member.status !== "ACTIVE") return;
+
+    if (!confirm(
+      "Deactivate " + member.name +
+      "? Their login will be blocked, but their records will be preserved."
+    )) return;
+
+    const oldStatus = member.status;
+    member.status = "DEACTIVATED";
+    member.deactivatedAt = new Date().toISOString();
+
+    if (!save("wakaunduCustomers", customers)) {
+      member.status = oldStatus;
+      delete member.deactivatedAt;
+      alert("Could not save the change.");
+      return;
+    }
+
+    alert("Member account deactivated.");
+    renderAdminMemberOptions();
+  });
+}
+function updateAdminMemberStatus() {
+  if (!adminMemberSelect || !adminMemberStatus) return;
+
+  const member = customers.find(item =>
+    item.id === adminMemberSelect.value
+  );
+
+  if (!member) {
+    adminMemberStatus.textContent =
+      "Select a member to view account status.";
+
+    if (deactivateMemberBtn) deactivateMemberBtn.disabled = true;
+    if (deleteDeactivatedMemberBtn) deleteDeactivatedMemberBtn.disabled = true;
+    return;
+  }
+
+  const wallet = wallets["MEMBER_" + member.id] || {};
+
+  const available = Number(wallet.available || 0);
+  const savings = Number(wallet.savings || 0);
+  const locked = Number(wallet.locked || 0);
+
+  const hasBalance =
+    available !== 0 || savings !== 0 || locked !== 0;
+
+  const hasChamaObligation = chamaMembers.some(item =>
+    item.customerId === member.id &&
+    ["ACTIVE", "PENDING"].includes(
+      String(item.status || "").toUpperCase()
+    )
+  );
+
+  const hasPendingTransaction = transactions.some(item =>
+    item.ownerId === member.id &&
+    ["PENDING", "PROCESSING", "UNRESOLVED"].includes(
+      String(item.status || "").toUpperCase()
+    )
+  );
+
+  const canDelete =
+    currentRole === "ceo" &&
+    member.status === "DEACTIVATED" &&
+    !hasBalance &&
+    !hasChamaObligation &&
+    !hasPendingTransaction;
+
+  adminMemberStatus.textContent =
+    "Member: " + member.name +
+    " | Phone: " + member.phone +
+    " | Status: " + member.status +
+    " | Available: KSh " + available.toFixed(2) +
+    " | Savings: KSh " + savings.toFixed(2) +
+    " | Locked: KSh " + locked.toFixed(2) +
+    (hasBalance ? " | Outstanding balance" : " | Zero wallet balance") +
+    (hasChamaObligation ? " | Chama obligation" : "") +
+    (hasPendingTransaction ? " | Pending transaction" : "");
+
+  if (deactivateMemberBtn) {
+    deactivateMemberBtn.disabled =
+      currentRole !== "ceo" || member.status !== "ACTIVE";
+  }
+
+  if (deleteDeactivatedMemberBtn) {
+    deleteDeactivatedMemberBtn.disabled = !canDelete;
+  }
+}
+
+/* RESTORE LOGIN AFTER PAGE REFRESH */
+async function restoreLoginSession() {
+  const token = sessionStorage.getItem("wakaunduApiToken");
+  const savedText = localStorage.getItem("wakaunduLoginSession");
+
+  // No saved authenticated session: show the public portal.
+  if (!token || !savedText) {
+    currentRole = null;
+    currentCustomer = null;
+
+    const portal = document.getElementById("publicPortal");
+    const memberDashboard =
+      document.getElementById("memberDashboardContent");
+
+    if (portal) portal.style.display = "block";
+    if (memberDashboard) memberDashboard.style.display = "none";
+
+    updateLoggedInDisplay();
+    renderBalance();
+    renderHistory();
+    return;
+  }
+
+  try {
+    const saved = JSON.parse(savedText);
+
+    if (!saved || !["member", "ceo", "md"].includes(saved.role)) {
+      throw new Error("Saved login session is invalid.");
+    }
+
+    if (saved.role === "member") {
+      // Verify the member token with Cloudflare.
+      const meData = await apiRequest("/api/me");
+      const member = meData.member || meData.user || meData;
+
+      const memberId = member.id || member.member_id;
+
+      if (!memberId) {
+        throw new Error("Member account could not be verified.");
+      }
+
+      if (
+        member.status &&
+        String(member.status).toUpperCase() !== "ACTIVE"
+      ) {
+        throw new Error("Member account is not active.");
+      }
+
+      currentCustomer = {
+        id: memberId,
+        name: member.full_name || member.name || "Member",
+        phone: member.phone || "",
+        status: member.status || "ACTIVE",
+        profilePhoto: ""
+      };
+
+      currentRole = "member";
+
+      // Reload the authoritative wallet from Cloudflare.
+      await refreshMemberWallet();
+
+      currentChamaGroup = saved.chamaGroupId
+        ? chamaGroups.find(group =>
+            String(group.id) === String(saved.chamaGroupId)
+          ) || null
+        : null;
+
+      currentChamaMember = saved.chamaMemberId
+        ? chamaMembers.find(memberItem =>
+            String(memberItem.id) === String(saved.chamaMemberId)
+          ) || null
+        : null;
+
+      document.querySelectorAll(".panel").forEach(panel => {
+        panel.style.display = "none";
+      });
+
+      const portal = document.getElementById("publicPortal");
+      const dashboard =
+        document.getElementById("memberDashboardContent");
+
+      if (portal) portal.style.display = "none";
+      if (dashboard) dashboard.style.display = "block";
+
+      updateLoggedInDisplay();
+      updateReceivingDetails(currentCustomer);
+      renderBalance();
+      renderHistory();
+
+    } else if (saved.role === "ceo") {
+      // Verify the CEO token and role with Cloudflare.
+      await apiRequest("/api/ceo/monitoring");
+
+      currentRole = "ceo";
+      currentCustomer = null;
+
+      showRoleDashboard("ceo-dashboard");
+      updateLoggedInDisplay();
+      renderCEOPINResetRequests();
+
+    } else if (saved.role === "md") {
+      // Verify the MD token and role with Cloudflare.
+      await apiRequest("/api/md/monitoring");
+
+      currentRole = "md";
+      currentCustomer = null;
+
+      showRoleDashboard("md-dashboard");
+      updateLoggedInDisplay();
+    }
+
+    // Keep the saved session details in sync.
+    saveLoginSession();
+
+  } catch (error) {
+    console.error("Session restoration failed:", error);
+
+    clearLoginSession();
+
+    currentChamaGroup = null;
+    currentChamaMember = null;
+
+    document.querySelectorAll(".panel").forEach(panel => {
+      panel.style.display = "none";
+    });
+
+    const dashboard =
+      document.getElementById("memberDashboardContent");
+    const portal = document.getElementById("publicPortal");
+
+    if (dashboard) dashboard.style.display = "none";
+    if (portal) portal.style.display = "block";
+
+    updateLoggedInDisplay();
+    renderBalance();
+    renderHistory();
+  }
+}
+
+async function loadMDMonitoring() {
+  if (currentRole !== "md") return;
+
+  const bankingPanel =
+    document.getElementById("international-banking");
+
+  const historyList =
+    document.getElementById("transactionList");
+
+  if (!bankingPanel || !historyList) return;
+
+  let container =
+    document.getElementById("mdServerMonitoring");
+
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "mdServerMonitoring";
+
+    container.style.cssText =
+      "background:#071b2e;color:white;" +
+      "border:1px solid #d6ad45;border-radius:10px;" +
+      "padding:10px;margin:12px 0;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "LIVE BANKING MONITORING";
+    heading.style.color = "#d6ad45";
+
+    const status = document.createElement("p");
+    status.id = "mdMonitoringStatus";
+    status.textContent = "Waiting for server data...";
+
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.dataset.mdMonitoringRefresh = "true";
+    refresh.textContent = "↻ REFRESH MONITORING";
+
+    const stats = document.createElement("div");
+    stats.id = "mdMonitoringStats";
+    stats.style.cssText =
+      "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));" +
+      "gap:7px;margin:10px 0;";
+
+    const summary = document.createElement("div");
+    summary.id = "mdMonitoringTransactions";
+
+    container.append(heading, status, refresh, stats, summary);
+
+    const backButton =
+      bankingPanel.querySelector("button.back[data-home]");
+
+    bankingPanel.insertBefore(container, backButton);
+  }
+
+  const statusElement =
+    document.getElementById("mdMonitoringStatus");
+
+  const statsElement =
+    document.getElementById("mdMonitoringStats");
+
+  const summaryElement =
+    document.getElementById("mdMonitoringTransactions");
+
+  statusElement.textContent =
+    "Loading verified server records...";
+
+  historyList.textContent =
+    "Loading verified server transaction records...";
+
+  try {
+    const response =
+      await apiRequest("/api/md/monitoring");
+
+    const monitoring = response.monitoring;
+
+    if (!monitoring) {
+      throw new Error(
+        "Monitoring data was not returned by the server."
+      );
+    }
+
+    const members = monitoring.members || {};
+    const wallets = monitoring.wallet_totals || {};
+    const summaries = monitoring.transaction_summary || [];
+    const records = monitoring.recent_transactions || [];
+
+    const money = value =>
+      "KSh " + Number(value || 0).toLocaleString("en-KE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+    const makeStat = (label, value) => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#123f69;border:1px solid #c69a36;" +
+        "border-radius:8px;padding:9px;overflow-wrap:anywhere;";
+
+      const title = document.createElement("small");
+      title.textContent = label;
+
+      const amount = document.createElement("strong");
+      amount.textContent = value;
+      amount.style.cssText =
+        "display:block;color:#f3c64e;font-size:14px;margin-top:5px;";
+
+      card.append(title, amount);
+      return card;
+    };
+
+    statsElement.replaceChildren(
+      makeStat("Total Members", members.total_members),
+      makeStat("Active Members", members.active_members),
+      makeStat("Inactive Members", members.inactive_members),
+      makeStat("Available Wallets", money(wallets.total_available)),
+      makeStat("Total Savings", money(wallets.total_savings)),
+      makeStat("Locked Savings", money(wallets.total_locked))
+    );
+
+    summaryElement.replaceChildren();
+
+    const summaryHeading = document.createElement("h4");
+    summaryHeading.textContent = "TRANSACTION SUMMARY";
+    summaryHeading.style.color = "#d6ad45";
+    summaryElement.appendChild(summaryHeading);
+
+    if (!summaries.length) {
+      const empty = document.createElement("p");
+      empty.textContent =
+        "No server transaction summaries recorded.";
+      summaryElement.appendChild(empty);
+    }
+
+    summaries.forEach(item => {
+      const row = document.createElement("div");
+
+      row.style.cssText =
+        "padding:7px;margin:5px 0;background:#123f69;" +
+        "border-radius:7px;font-size:12px;";
+
+      row.textContent =
+        String(item.transaction_type || "Transaction") +
+        " | " + String(item.status || "Unknown status") +
+        " | Count: " + Number(item.transaction_count || 0) +
+        " | Total: " + money(item.total_amount);
+
+      summaryElement.appendChild(row);
+    });
+
+    // DISPLAY ONLY CLOUDFLARE SERVER TRANSACTIONS
+
+    historyList.replaceChildren();
+
+    if (!records.length) {
+      historyList.textContent =
+        "No server-recorded transactions are available.";
+    }
+
+    records.forEach(item => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:#123f69;padding:12px;margin:9px 0;" +
+        "border:1px solid #c69a36;border-radius:9px;" +
+        "font-size:12px;overflow-wrap:anywhere;";
+
+      const heading = document.createElement("strong");
+      heading.textContent =
+        String(item.transaction_type || "TRANSACTION").toUpperCase();
+
+      const details = [
+        "Reference: " + (item.reference || "Not recorded"),
+        "Sender: " + (item.sender_name || "Not recorded") +
+          " (" + (item.sender_phone || "No phone") + ")",
+        "Recipient: " + (item.recipient_name || "Not recorded") +
+          " (" + (item.recipient_phone || "No phone") + ")",
+        "Source: " + (item.source || "Not recorded"),
+        "Destination: " + (item.destination || "Not recorded"),
+        "Amount: " + money(item.amount),
+        "Status: " + (item.status || "Unknown"),
+        "Date: " + (
+          item.created_at
+            ? new Date(item.created_at).toLocaleString("en-KE")
+            : "Not recorded"
+        )
+      ];
+
+      card.appendChild(heading);
+
+      details.forEach(detail => {
+        const line = document.createElement("p");
+        line.textContent = detail;
+        line.style.margin = "5px 0";
+        card.appendChild(line);
+      });
+
+      historyList.appendChild(card);
+    });
+
+    statusElement.textContent =
+      "Monitoring updated successfully from Cloudflare D1.";
+
+  } catch (error) {
+    console.error("MD monitoring error:", error);
+
+    statusElement.textContent =
+      "Monitoring could not be loaded: " +
+      (error.message || "Server connection failed.");
+
+    // NEVER LEAVE LOCAL DEMO TRANSACTIONS ON MD HISTORY
+
+    historyList.replaceChildren();
+
+    historyList.textContent =
+      "Cloudflare server records are unavailable. " +
+      "Demo transactions are not displayed. " +
+      "Please refresh monitoring and try again.";
+  }
+}
+/* LOAD MONITORING WHEN MD OPENS BANKING OR HISTORY */
+
+document.addEventListener("click", function(event) {
+  const refreshButton =
+    event.target.closest("[data-md-monitoring-refresh]");
+
+  if (refreshButton) {
+    loadMDMonitoring();
+    return;
+  }
+
+  const openButton = event.target.closest("[data-open]");
+
+  if (!openButton) return;
+
+  const target = openButton.dataset.open;
+
+  if (
+    currentRole === "md" &&
+    (target === "history" || target === "international-banking")
+  ) {
+    loadMDMonitoring();
+  }
+});
+
+/* RUN SESSION RESTORATION AFTER FUNCTIONS ARE READY */
+restoreLoginSession();
+
+if (!currentRole) {
+  renderBalance();
+  renderHistory();
+}
+
+})();
+
+
+;
+/* ===== ORIGINAL SCRIPT BOUNDARY ===== */
+
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(() => console.log("WakaunduPay offline support ready"))
+      .catch(error => console.error(error));
+  });
+}
+
+
+;
+/* ===== ORIGINAL SCRIPT BOUNDARY ===== */
+
+
+(function () {
+  const adminPanel = document.getElementById("management-admin");
+  if (!adminPanel) return;
+
+  const adminGrid = adminPanel.querySelector(".grid");
+  if (adminGrid && !document.getElementById("openWorkflowOversight")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "openWorkflowOversight";
+    button.className = "action";
+    button.dataset.open = "management-workflows";
+    button.textContent = "📊 WORKFLOW OVERSIGHT";
+    adminGrid.prepend(button);
+  }
+
+  const main = document.querySelector("main");
+  if (!main || document.getElementById("management-workflows")) return;
+
+  const panel = document.createElement("section");
+  panel.id = "management-workflows";
+  panel.className = "panel";
+
+  panel.innerHTML = `
+    <button type="button" class="workflow-close"
+      data-open="management-admin">✕ CLOSE — BACK TO MANAGEMENT</button>
+    <h2>WORKFLOW OVERSIGHT</h2>
+    <p style="font-size:11px;margin:4px 0">
+      Management activity and saved platform requests.
+    </p>
+    <div class="workflow-stats">
+      <div class="workflow-stat">PENDING<strong id="wfPending">0</strong></div>
+      <div class="workflow-stat">IN PROGRESS<strong id="wfProgress">0</strong></div>
+      <div class="workflow-stat">COMPLETED<strong id="wfCompleted">0</strong></div>
+      <div class="workflow-stat">FAILED / REJECTED<strong id="wfFailed">0</strong></div>
+    </div>
+    <div id="workflowRecordList" class="workflow-list"></div>
+    <div class="workflow-pages">
+      <button type="button" id="workflowPrevious">← PREVIOUS</button>
+      <button type="button" id="workflowNext">NEXT →</button>
+    </div>
+    <p id="workflowPageLabel" style="font-size:10px;text-align:center"></p>
+    <p style="font-size:10px;color:#d6ad45">
+      Records shown are saved in this browser. They are not yet a
+      shared, live central management feed across devices.
+    </p>
+  `;
+
+  main.appendChild(panel);
+
+  let workflowPage = 0;
+  const pageSize = 4;
+
+  function readRecords(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function classify(record, defaultStatus) {
+    const status = String(
+      record.status || record.state || defaultStatus || ""
+    ).toUpperCase();
+
+    if (/REJECT|FAIL|CANCEL|ERROR/.test(status)) return "failed";
+    if (/COMPLETE|SUCCESS|APPROVED|PAID|ACTIVE/.test(status)) return "completed";
+    if (/PROCESS|PROGRESS|REVIEW|HANDLING/.test(status)) return "progress";
+    if (/PENDING|WAIT|SUBMITTED|REQUEST/.test(status)) return "pending";
+    return "other";
+  }
+
+  function collectWorkflows() {
+    const sources = [
+      ["Transaction", "wakaunduTransactions", "Recorded"],
+      ["Chama registration", "wakaunduChamas", "Recorded"],
+      ["Chama member activity", "wakaunduChamaMembers", "Recorded"],
+      ["Chama contribution", "wakaunduChamaContributions", "Recorded"],
+      ["PIN reset request", "wakaunduPINResetRequests", "PENDING"],
+      ["Customer care request", "wakaunduCallbacks", "PENDING"]
+    ];
+
+    const records = [];
+
+    sources.forEach(([type, key, defaultStatus]) => {
+      readRecords(key).forEach(item => {
+        records.push({
+          type,
+          item,
+          category: classify(item, defaultStatus)
+        });
+      });
+    });
+
+    return records.reverse();
+  }
+
+  function renderWorkflows() {
+    const records = collectWorkflows();
+
+    const counts = {
+      pending: 0,
+      progress: 0,
+      completed: 0,
+      failed: 0
+    };
+
+    records.forEach(record => {
+      if (counts[record.category] !== undefined) {
+        counts[record.category]++;
+      }
+    });
+
+    document.getElementById("wfPending").textContent = counts.pending;
+    document.getElementById("wfProgress").textContent = counts.progress;
+    document.getElementById("wfCompleted").textContent = counts.completed;
+    document.getElementById("wfFailed").textContent = counts.failed;
+
+    const list = document.getElementById("workflowRecordList");
+    list.replaceChildren();
+
+    const pages = Math.max(1, Math.ceil(records.length / pageSize));
+    workflowPage = Math.min(workflowPage, pages - 1);
+
+    const visible = records.slice(
+      workflowPage * pageSize,
+      workflowPage * pageSize + pageSize
+    );
+
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "workflow-record";
+      empty.textContent = "No saved workflow records found yet.";
+      list.appendChild(empty);
+    }
+
+    visible.forEach(record => {
+      const item = record.item;
+      const card = document.createElement("div");
+      card.className = "workflow-record";
+
+      const title = document.createElement("strong");
+      title.textContent = record.type;
+
+      const status = document.createElement("div");
+      status.textContent = "Status: " +
+        (item.status || item.state || "Recorded — status not set");
+
+      const person = document.createElement("div");
+      person.textContent = "Member / Reference: " +
+        (item.name || item.customerName || item.phone ||
+         item.reference || item.id || "Not recorded");
+
+      const date = document.createElement("div");
+      date.textContent = "Date: " +
+        (item.date || item.createdAt || item.timestamp ||
+         item.registrationDate || "Not recorded");
+
+      card.append(title, status, person, date);
+      list.appendChild(card);
+    });
+
+    document.getElementById("workflowPageLabel").textContent =
+      "Page " + (workflowPage + 1) + " of " + pages +
+      " • " + records.length + " saved records";
+
+    document.getElementById("workflowPrevious").disabled =
+      workflowPage === 0;
+    document.getElementById("workflowNext").disabled =
+      workflowPage >= pages - 1;
+  }
+
+  document.getElementById("workflowPrevious").addEventListener("click", () => {
+    if (workflowPage > 0) workflowPage--;
+    renderWorkflows();
+  });
+
+  document.getElementById("workflowNext").addEventListener("click", () => {
+    workflowPage++;
+    renderWorkflows();
+  });
+
+  const openButton = document.getElementById("openWorkflowOversight");
+  if (openButton) {
+    openButton.addEventListener("click", renderWorkflows);
+  }
+
+  document.addEventListener("click", event => {
+    if (event.target.closest('[data-open="management-workflows"]')) {
+      workflowPage = 0;
+      renderWorkflows();
+    }
+  });
+})();
