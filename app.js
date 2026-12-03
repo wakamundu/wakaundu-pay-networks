@@ -1366,3 +1366,1333 @@ if (memberLoginForm) {
       this.reset();
 
     }
+   window.scrollTo({ top: 0, behavior: "smooth" });
+
+    } catch (error) {
+      clearLoginSession();
+
+      result.textContent =
+        "Member login failed: " + error.message;
+
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+}
+
+/* HIDE PANELS AT START */
+document.querySelectorAll(".panel").forEach(panel => {
+  panel.style.display = "none";
+});
+
+/* OPEN ALL SERVICE PANELS AS MANAGED POPUPS */
+function openPanel(id) {
+  const publicPanels = [
+    "admin-login",
+    "md-login",
+    "member-login",
+    "register",
+    "forgot-pin"
+  ];
+
+  const memberAllowed = [
+    "send", "receive", "request-money", "account-secure",
+    "financial-growth", "airtime", "bills", "goods",
+    "withdraw", "chama", "personal", "deposits",
+    "account-balances", "global-transfer",
+    "international-banking", "history", "customer-care"
+  ];
+
+  const mdAllowed = [
+    "chama", "history", "international-banking",
+    "customer-care", "personal", "deposits",
+    "account-balances", "global-transfer", "withdraw"
+  ];
+
+  const managementReturnPanels = [
+    "management-members",
+    "management-finance",
+    "management-admin",
+    "ceo-chama-controls",
+    "ceo-member-controls",
+    "ceo-pin-controls"
+  ];
+
+  if (!currentRole && !publicPanels.includes(id)) {
+    alert("Please log in to access WakaunduPay services.");
+    return;
+  }
+
+  if (currentRole === "member" && !memberAllowed.includes(id)) {
+    alert("This section is not available to member accounts.");
+    return;
+  }
+
+  if (currentRole === "md" && !mdAllowed.includes(id)) {
+    alert("This section requires CEO/Admin authorization.");
+    return;
+  }
+
+  const panel = document.getElementById(id);
+
+  if (!panel) {
+    alert("This service section is not yet available.");
+    return;
+  }
+
+  /* REMOVE PREVIOUS POPUP */
+  const oldOverlay = document.getElementById("managementPopupOverlay");
+  if (oldOverlay) oldOverlay.remove();
+
+  document.querySelectorAll(".management-popup-close").forEach(button => {
+    button.remove();
+  });
+
+  /* RESET ALL PANELS BEFORE OPENING THE NEXT ONE */
+  document.querySelectorAll(".panel").forEach(item => {
+    item.classList.remove("management-popup");
+
+    [
+      "position", "zIndex", "top", "left", "transform",
+      "width", "maxWidth", "maxHeight", "height",
+      "overflowY", "overflowX", "margin", "boxShadow",
+      "border", "background", "borderRadius", "padding"
+    ].forEach(property => {
+      item.style[property] = "";
+    });
+
+    item.style.display = "none";
+  });
+
+  const publicPortal = document.getElementById("publicPortal");
+  const memberDashboard = document.getElementById("memberDashboardContent");
+
+  if (publicPortal) publicPortal.style.display = "none";
+  if (memberDashboard) memberDashboard.style.display = "none";
+
+  /* CENTRAL MANAGEMENT MENU REMAINS A MENU, NOT A POPUP */
+  if (id === "ceo-management") {
+    panel.style.display = "block";
+    panel.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+    return;
+  }
+
+  /* DISPLAY THE REQUESTED PANEL */
+  panel.style.display = "block";
+
+  /* PRESERVE EXISTING SERVICE RENDERERS */
+  if (id === "ceo-chama-controls") {
+    renderAdminChamaOptions();
+  }
+
+  if (id === "ceo-member-controls") {
+    renderAdminMemberOptions();
+    renderAllMembersOversight();
+  }
+
+  if (id === "ceo-pin-controls") {
+    renderCEOPINResetRequests();
+  }
+
+  if (id === "chama") {
+    showChamaView("chamaMainMenu");
+  }
+
+  if (id === "history") {
+    renderHistory();
+  }
+
+  if (id === "account-balances") {
+    renderBalance();
+  }
+
+  /* SELECT THE CORRECT BACK DESTINATION */
+  const returnToManagement = managementReturnPanels.includes(id);
+
+  let returnTarget = "publicPortal";
+
+  if (returnToManagement) {
+    returnTarget = "ceo-management";
+  } else if (currentRole === "ceo") {
+    returnTarget = "ceo-dashboard";
+  } else if (currentRole === "md") {
+    returnTarget = "md-dashboard";
+  } else if (currentRole === "member") {
+    returnTarget = "memberDashboardContent";
+  }
+
+  /* CREATE THE SHARED POPUP OVERLAY */
+  const overlay = document.createElement("div");
+  overlay.id = "managementPopupOverlay";
+
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    zIndex: "9998",
+    background: "rgba(0,0,0,0.78)"
+  });
+
+  document.body.appendChild(overlay);
+
+  /* CONTROL THE POPUP SIZE AND INTERNAL SCROLL */
+  Object.assign(panel.style, {
+    display: "block",
+    position: "fixed",
+    zIndex: "9999",
+    top: "50%",
+    left: "50%",
+    transform: "translate(-50%, -50%)",
+    width: "calc(100% - 24px)",
+    maxWidth: "650px",
+    height: "auto",
+    maxHeight: "85vh",
+    overflowY: "auto",
+    overflowX: "hidden",
+    margin: "0",
+    background: "#071b2e",
+    border: "2px solid #d6ad45",
+    borderRadius: "16px",
+    padding: "14px",
+    boxShadow: "0 10px 40px rgba(0,0,0,0.6)",
+    WebkitOverflowScrolling: "touch"
+  });
+
+  panel.classList.add("management-popup");
+
+  /* COMPACT CENTRAL MANAGEMENT MEMBERS MENU */
+  if (id === "management-members") {
+    panel.style.maxHeight = "82vh";
+    panel.style.padding = "12px";
+
+    const heading = panel.querySelector("h2");
+    const description = panel.querySelector("p");
+    const grid = panel.querySelector(".grid");
+    const backButton = panel.querySelector(
+      'button.back[data-open="ceo-management"]'
+    );
+
+    if (heading) {
+      heading.style.fontSize = "18px";
+      heading.style.margin = "2px 0 6px";
+    }
+
+    if (description) {
+      description.style.fontSize = "11px";
+      description.style.margin = "3px 0 8px";
+    }
+
+    if (grid) {
+      grid.style.display = "grid";
+      grid.style.gridTemplateColumns = "repeat(2,minmax(0,1fr))";
+      grid.style.gap = "7px";
+
+      Array.from(grid.querySelectorAll("button")).forEach((button, index) => {
+        button.style.minHeight = "52px";
+        button.style.padding = "8px 5px";
+        button.style.fontSize = "12px";
+
+        if (index === 2) {
+          button.style.gridColumn = "1 / -1";
+        }
+      });
+    }
+
+    if (backButton) {
+      backButton.style.position = "sticky";
+      backButton.style.bottom = "0";
+      backButton.style.zIndex = "6";
+      backButton.style.width = "100%";
+      backButton.style.marginTop = "8px";
+      backButton.style.background = "#123f69";
+      backButton.style.color = "#ffffff";
+      backButton.style.border = "1px solid #d6ad45";
+    }
+  }
+
+  /* RESTORE THE CORRECT HOME WHEN A POPUP CLOSES */
+  function closePopup() {
+    const activeOverlay = document.getElementById("managementPopupOverlay");
+    if (activeOverlay) activeOverlay.remove();
+
+    document.querySelectorAll(".management-popup-close").forEach(button => {
+      button.remove();
+    });
+
+    panel.classList.remove("management-popup");
+    panel.style.display = "none";
+
+    if (returnTarget === "ceo-management") {
+      openPanel("ceo-management");
+      return;
+    }
+
+    document.querySelectorAll(".panel").forEach(item => {
+      item.style.display = "none";
+    });
+
+    if (publicPortal) publicPortal.style.display = "none";
+    if (memberDashboard) memberDashboard.style.display = "none";
+
+    const home = document.getElementById(returnTarget);
+
+    if (home) {
+      home.style.display = "block";
+    }
+
+    if (returnTarget === "memberDashboardContent") {
+      renderBalance();
+    }
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  /* CLOSE BUTTON */
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "management-popup-close";
+  closeButton.textContent = returnToManagement
+    ? "✕ CLOSE — BACK TO MANAGEMENT"
+    : "✕ CLOSE — BACK TO HOME";
+
+  Object.assign(closeButton.style, {
+    display: "block",
+    position: "sticky",
+    top: "0",
+    zIndex: "10",
+    width: "100%",
+    padding: "12px",
+    marginBottom: "12px",
+    color: "#071b2e",
+    background: "linear-gradient(135deg,#d6ad45,#f3c64e)",
+    border: "0",
+    borderRadius: "10px",
+    fontWeight: "bold",
+    fontSize: "13px"
+  });
+
+  closeButton.addEventListener("click", closePopup);
+  panel.prepend(closeButton);
+
+  /* TAPPING THE DARK BACKGROUND ALSO CLOSES THE POPUP */
+  overlay.addEventListener("click", closePopup);
+}
+
+/* CEO ALL MEMBERS OVERSIGHT */
+function renderAllMembersOversight() {
+  const panel = document.getElementById("ceo-member-controls");
+  if (!panel) return;
+
+  let wrapper = document.getElementById("allMembersOversight");
+
+  if (!wrapper) {
+    wrapper = document.createElement("div");
+    wrapper.id = "allMembersOversight";
+    wrapper.className = "service-card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "ALL REGISTERED MEMBERS";
+
+    const count = document.createElement("p");
+    count.id = "allMembersCount";
+
+    const tableContainer = document.createElement("div");
+    tableContainer.id = "allMembersTable";
+    tableContainer.style.overflowX = "auto";
+
+    wrapper.append(heading, count, tableContainer);
+
+    const memberControls = panel.querySelector(".service-card");
+    panel.insertBefore(wrapper, memberControls);
+  }
+
+  const count = document.getElementById("allMembersCount");
+  const tableContainer = document.getElementById("allMembersTable");
+
+  if (!count || !tableContainer) return;
+
+  count.textContent = "Total registered members: " + customers.length;
+
+  const table = document.createElement("table");
+  table.style.cssText =
+    "width:100%;border-collapse:collapse;font-size:12px;min-width:570px;";
+
+  const headers = [
+    "Member",
+    "Phone",
+    "Status",
+    "Available",
+    "Savings",
+    "Locked"
+  ];
+
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  headers.forEach(label => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    th.style.cssText =
+      "padding:8px;border-bottom:1px solid #d6ad45;text-align:left;";
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+
+  const money = value =>
+    "KSh " + Number(value || 0).toLocaleString("en-KE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+  customers.forEach(member => {
+    const wallet = wallets["MEMBER_" + member.id] || {};
+    const row = document.createElement("tr");
+
+    const values = [
+      member.name || "Member",
+      member.phone || "Not recorded",
+      member.status || "UNKNOWN",
+      money(wallet.available),
+      money(wallet.savings),
+      money(wallet.locked)
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      cell.style.cssText =
+        "padding:8px;border-bottom:1px solid #345;vertical-align:top;";
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  if (!customers.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = headers.length;
+    cell.textContent = "No registered members found.";
+    cell.style.padding = "10px";
+    row.appendChild(cell);
+    tbody.appendChild(row);
+  }
+
+  table.appendChild(tbody);
+  tableContainer.replaceChildren(table);
+}
+/* NAVIGATION CONTROLS */
+document.addEventListener("click", function(event) {
+  const openButton = event.target.closest("[data-open]");
+
+  if (openButton) {
+    openPanel(openButton.dataset.open);
+    return;
+  }
+
+  const homeButton = event.target.closest("[data-home]");
+
+  if (homeButton) {
+    document.querySelectorAll(".panel").forEach(panel => {
+      panel.style.display = "none";
+    });
+
+    if (currentRole === "ceo") {
+      document.getElementById("ceo-dashboard").style.display = "block";
+
+    } else if (currentRole === "md") {
+      document.getElementById("md-dashboard").style.display = "block";
+
+    } else if (currentRole === "member") {
+      document.getElementById("memberDashboardContent").style.display = "block";
+      renderBalance();
+
+    } else {
+      document.getElementById("publicPortal").style.display = "block";
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+/* CHAMA HELPER FUNCTIONS */
+function sameText(a, b) {
+  return String(a).trim().toLowerCase() ===
+         String(b).trim().toLowerCase();
+}
+
+function normalizeChamaPhone(phone) {
+  return String(phone || "").replace(/[\s()-]/g, "");
+}
+
+/* RESTORE OLDER CHAIRPERSON RECORDS WHERE POSSIBLE */
+chamaMembers = chamaMembers.map(member => {
+  if (!member.status && member.role === "Chairperson") {
+    const account = customers.find(customer =>
+      normalizeChamaPhone(customer.phone) ===
+      normalizeChamaPhone(member.phone)
+    );
+
+    if (account) {
+      return {
+        ...member,
+        phone: account.phone,
+        customerId: account.id,
+        status: "ACTIVE"
+      };
+    }
+  }
+
+  return member;
+});
+
+save("wakaunduChamaMembers", chamaMembers);
+
+/* SWITCH BETWEEN CHAMA SCREENS */
+function showChamaView(viewId) {
+  document.querySelectorAll("#chama .chama-view").forEach(view => {
+    view.hidden = view.id !== viewId;
+  });
+
+  if (viewId === "chamaMainMenu") {
+    renderChamaDirectory();
+  }
+}
+
+/* DISPLAY REGISTERED CHAMA GROUPS */
+function renderChamaDirectory() {
+  const list = document.getElementById("registeredChamaList");
+  if (!list) return;
+
+  list.replaceChildren();
+
+  if (chamaGroups.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No Chama groups registered yet.";
+    list.appendChild(message);
+    return;
+  }
+
+  chamaGroups.forEach(group => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action";
+    button.style.display = "block";
+    button.style.width = "100%";
+    button.style.margin = "10px 0";
+    button.textContent = "👥 " + group.name;
+    button.dataset.chamaGroupId = group.id;
+    list.appendChild(button);
+  });
+}
+
+/* CHAMA NAVIGATION */
+document.addEventListener("click", function(event) {
+  const groupButton = event.target.closest("[data-chama-group-id]");
+
+  if (groupButton) {
+    selectedChamaGroup = chamaGroups.find(group =>
+      group.id === groupButton.dataset.chamaGroupId
+    );
+
+    if (!selectedChamaGroup) return;
+
+    document.getElementById("selectedChamaName").textContent =
+      selectedChamaGroup.name;
+
+    showChamaView("chamaAccessView");
+    return;
+  }
+
+  const viewButton = event.target.closest("[data-chama-view]");
+
+  if (viewButton) {
+    showChamaView("chamaRegisterView");
+    return;
+  }
+
+  const homeButton = event.target.closest("[data-chama-home]");
+
+  if (homeButton) {
+    showChamaView("chamaMainMenu");
+    return;
+  }
+
+  const approveButton = event.target.closest("[data-approve-member]");
+
+  if (approveButton) {
+    approveChamaMember(approveButton.dataset.approveMember);
+  }
+});
+
+/* REGISTER A CHAMA */
+document.getElementById("chamaRegistrationForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (!this.reportValidity()) return;
+
+  const name = document.getElementById("chamaName").value.trim();
+  const purpose = document.getElementById("chamaPurpose").value.trim();
+  const chairperson = document.getElementById("chairpersonName").value.trim();
+  const phone = normalizeChamaPhone(
+    document.getElementById("chairpersonPhone").value
+  );
+  const idType = document.getElementById("chairpersonIdType").value;
+  const idNumber = document.getElementById("chairpersonIdNumber").value.trim();
+  const result = document.getElementById("chamaRegistrationMessage");
+
+  const account = customers.find(customer =>
+    customer.phone === phone &&
+    customer.status === "ACTIVE"
+  );
+
+  if (!account) {
+    result.textContent =
+      "Chairperson must first register a WakaunduPay account using this phone number.";
+    return;
+  }
+
+  if (
+    !sameText(account.name, chairperson) ||
+    account.idType !== idType ||
+    !sameText(account.idNumber, idNumber)
+  ) {
+    result.textContent =
+      "Chairperson name and identity details must match the WakaunduPay account.";
+    return;
+  }
+
+  if (chamaGroups.some(group => sameText(group.name, name))) {
+    result.textContent = "This Chama group is already registered.";
+    return;
+  }
+
+  const group = {
+    id: "CH" + Date.now(),
+    name,
+    purpose,
+    chairperson,
+    created: new Date().toISOString(),
+    status: "ACTIVE"
+  };
+
+  const member = {
+    id: "MB" + Date.now(),
+    groupId: group.id,
+    groupName: group.name,
+    customerId: account.id,
+    name: account.name,
+    phone: account.phone,
+    idType: account.idType,
+    idNumber: account.idNumber,
+    role: "Chairperson",
+    status: "ACTIVE",
+    created: new Date().toISOString()
+  };
+
+  const certificate = {
+    certificateNumber: "WPG-CH-" + Date.now(),
+    verificationCode: "WP-" +
+      Math.random().toString(36).substring(2, 10).toUpperCase(),
+    chamaName: group.name,
+    chairpersonName: chairperson,
+    issueDate: new Date().toISOString(),
+    status: "ACTIVE"
+  };
+
+  chamaGroups.push(group);
+  chamaMembers.push(member);
+  chamaCertificates.push(certificate);
+
+  if (
+    !save("wakaunduChamas", chamaGroups) ||
+    !save("wakaunduChamaMembers", chamaMembers) ||
+    !save("wakaunduChamaCertificates", chamaCertificates)
+  ) {
+    chamaGroups.pop();
+    chamaMembers.pop();
+    chamaCertificates.pop();
+
+    save("wakaunduChamas", chamaGroups);
+    save("wakaunduChamaMembers", chamaMembers);
+    save("wakaunduChamaCertificates", chamaCertificates);
+
+    result.textContent = "Registration could not be saved. Please try again.";
+    return;
+  }
+
+  document.getElementById("certChamaName").textContent = group.name;
+  document.getElementById("certChairperson").textContent = chairperson;
+  document.getElementById("certNumber").textContent =
+    certificate.certificateNumber;
+  document.getElementById("certCode").textContent =
+    certificate.verificationCode;
+  document.getElementById("certDate").textContent =
+    new Date(certificate.issueDate).toLocaleDateString();
+
+  document.getElementById("chamaCertificate").hidden = false;
+
+  result.textContent =
+    "Chama registered. Chairperson is now the first active group member.";
+
+  renderChamaDirectory();
+  this.reset();
+});
+
+/* OPEN CHAMA MEMBER LOGIN */
+document.getElementById("chamaMemberLoginButton")
+.addEventListener("click", function() {
+  document.getElementById("chamaLoginMessage").textContent = "";
+  showChamaView("chamaLoginView");
+});
+
+/* OPEN NEW CHAMA MEMBER REGISTRATION */
+document.getElementById("chamaNewMemberButton")
+.addEventListener("click", function() {
+  if (!selectedChamaGroup) return;
+
+  document.getElementById("memberChamaName").value =
+    selectedChamaGroup.name;
+
+  document.getElementById("memberSelectedGroup").textContent =
+    "Membership request for " + selectedChamaGroup.name;
+
+  document.getElementById("chamaMemberMessage").textContent = "";
+  showChamaView("chamaMemberView");
+});
+
+/* SUBMIT NEW MEMBERSHIP REQUEST */
+document.getElementById("chamaMemberForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (!this.reportValidity() || !selectedChamaGroup) return;
+
+  const name = document.getElementById("chamaMemberName").value.trim();
+  const phone = normalizeChamaPhone(
+    document.getElementById("chamaMemberPhone").value
+  );
+  const idType = document.getElementById("chamaMemberIdType").value;
+  const idNumber = document.getElementById("chamaMemberIdNumber").value.trim();
+  const result = document.getElementById("chamaMemberMessage");
+
+  const account = customers.find(customer =>
+    customer.phone === phone &&
+    customer.status === "ACTIVE"
+  );
+
+  if (!account) {
+    result.textContent =
+      "Register a WakaunduPay account first using this phone number.";
+    return;
+  }
+
+  if (
+    !sameText(account.name, name) ||
+    account.idType !== idType ||
+    !sameText(account.idNumber, idNumber)
+  ) {
+    result.textContent =
+      "Your name and identity details must match your WakaunduPay account.";
+    return;
+  }
+
+  const existing = chamaMembers.find(member =>
+    member.groupId === selectedChamaGroup.id &&
+    member.phone === account.phone
+  );
+
+  if (existing) {
+    result.textContent = existing.status === "PENDING"
+      ? "Your membership request is already awaiting approval."
+      : "You are already registered in this Chama.";
+    return;
+  }
+
+  const member = {
+    id: "MB" + Date.now(),
+    groupId: selectedChamaGroup.id,
+    groupName: selectedChamaGroup.name,
+    customerId: account.id,
+    name: account.name,
+    phone: account.phone,
+    idType: account.idType,
+    idNumber: account.idNumber,
+    role: "Member",
+    status: "PENDING",
+    created: new Date().toISOString()
+  };
+
+  chamaMembers.push(member);
+
+  if (!save("wakaunduChamaMembers", chamaMembers)) {
+    chamaMembers.pop();
+    result.textContent = "Could not save your membership request.";
+    return;
+  }
+
+  result.textContent =
+    "Your request has been submitted. Your status is PENDING until the Chairperson approves it.";
+
+  this.reset();
+  document.getElementById("memberChamaName").value =
+    selectedChamaGroup.name;
+});
+
+/* EXISTING CHAMA MEMBER LOGIN */
+document.getElementById("chamaLoginForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  if (!this.reportValidity() || !selectedChamaGroup) return;
+
+  const phone = normalizeChamaPhone(
+    document.getElementById("chamaLoginPhone").value
+  );
+
+  const pin = document.getElementById("chamaLoginPIN").value;
+  const result = document.getElementById("chamaLoginMessage");
+
+  const account = customers.find(customer =>
+    customer.phone === phone &&
+    customer.pin === pin &&
+    customer.status === "ACTIVE"
+  );
+
+  if (!account) {
+    result.textContent =
+      "Incorrect WakaunduPay phone number or PIN.";
+    return;
+  }
+
+  const member = chamaMembers.find(item =>
+    item.groupId === selectedChamaGroup.id &&
+    item.phone === account.phone
+  );
+
+  if (!member) {
+    result.textContent =
+      "You are not registered in this Chama. Submit a membership request first.";
+    return;
+  }
+
+  if (member.status !== "ACTIVE") {
+    result.textContent =
+      "Your membership is PENDING. Please wait for Chairperson approval.";
+    return;
+  }
+
+  // Establish the normal WakaunduPay member session
+  currentRole = "member";
+  currentCustomer = account;
+
+  // Establish the Chama session
+  currentChamaGroup = selectedChamaGroup;
+  currentChamaMember = member;
+
+  // Save the member and Chama session
+  saveLoginSession();
+
+  // Refresh member account information
+  updateReceivingDetails(account);
+  renderBalance();
+  renderHistory();
+
+  document.getElementById("chamaDashboardName").textContent =
+    currentChamaGroup.name;
+
+  document.getElementById("chamaLoggedInMember").textContent =
+    "Welcome " + member.name + " | Role: " + member.role;
+
+  renderChamaDashboard();
+
+  this.reset();
+  showChamaView("chamaDashboardView");
+});
+/* APPROVE MEMBERS — CHAIRPERSON ONLY */
+function approveChamaMember(memberId) {
+  if (!currentChamaGroup || !currentChamaMember ||
+      currentChamaMember.role !== "Chairperson") {
+    alert("Only the Chairperson can approve membership requests.");
+    return;
+  }
+
+  const member = chamaMembers.find(item =>
+    item.id === memberId &&
+    item.groupId === currentChamaGroup.id &&
+    item.status === "PENDING"
+  );
+
+  if (!member) {
+    alert("Pending membership request not found.");
+    return;
+  }
+
+  const previousRole = member.role;
+
+  member.status = "ACTIVE";
+  member.approvedBy = currentChamaMember.name;
+  member.approvedAt = new Date().toISOString();
+
+  if (!save("wakaunduChamaMembers", chamaMembers)) {
+    member.status = "PENDING";
+    member.role = previousRole;
+    delete member.approvedBy;
+    delete member.approvedAt;
+    alert("Approval could not be saved. Please try again.");
+    return;
+  }
+
+  renderChamaDashboard();
+  alert(member.name + " has been approved as " + member.role + ".");
+}
+
+/* DISPLAY CHAMA MEMBERS AND PENDING REQUESTS */
+function renderChamaDashboard() {
+  if (!currentChamaGroup || !currentChamaMember) return;
+
+  const container = document.getElementById("chamaGroupMembers");
+  container.replaceChildren();
+
+  const groupMembers = chamaMembers.filter(member =>
+    member.groupId === currentChamaGroup.id
+  );
+
+  groupMembers.forEach(member => {
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "background:#123f69;padding:12px;margin:8px 0;" +
+      "border:1px solid #c69a36;border-radius:10px;";
+
+    const details = document.createElement("p");
+    details.textContent =
+      member.name + " — " + member.role + " — " + member.status;
+
+    card.appendChild(details);
+
+    if (
+      member.status === "PENDING" &&
+      currentChamaMember.role === "Chairperson"
+    ) {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.className = "action";
+      approve.textContent = "Approve Member";
+      approve.dataset.approveMember = member.id;
+      card.appendChild(approve);
+    }
+
+    container.appendChild(card);
+  });
+
+  const select = document.getElementById("contributionMember");
+  select.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select member";
+  select.appendChild(placeholder);
+
+  groupMembers.filter(member => member.status === "ACTIVE")
+  .forEach(member => {
+    const option = document.createElement("option");
+    option.value = member.id;
+    option.textContent = member.name;
+    select.appendChild(option);
+  });
+
+  const canRecord =
+    currentChamaMember.role === "Chairperson" ||
+    currentChamaMember.role === "Treasurer";
+
+  document.getElementById("chamaContributionForm").style.display =
+    canRecord ? "block" : "none";
+
+  renderChamaContributionHistory();
+}
+/* CHAMA CONTRIBUTIONS — SERVER-RECORDED ONLY */
+
+document.getElementById("chamaContributionForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  if (!this.reportValidity() || !currentChamaGroup) return;
+
+  const result = document.getElementById("chamaContributionMessage");
+
+  if (currentRole !== "member" || !currentCustomer) {
+    result.textContent = "Please log in as a WakaunduPay member.";
+    return;
+  }
+
+  if (
+    currentChamaMember.role !== "Chairperson" &&
+    currentChamaMember.role !== "Treasurer"
+  ) {
+    result.textContent =
+      "Only the Chairperson or Treasurer can record contributions.";
+    return;
+  }
+
+  const memberId =
+    document.getElementById("contributionMember").value;
+
+  const amount = Number(
+    document.getElementById("contributionAmount").value
+  );
+
+  const member = chamaMembers.find(item =>
+    item.id === memberId &&
+    item.groupId === currentChamaGroup.id &&
+    item.status === "ACTIVE"
+  );
+
+  if (!member || !Number.isSafeInteger(amount) || amount <= 0) {
+    result.textContent =
+      "Select an active member and enter a valid whole KSh amount.";
+    return;
+  }
+
+  const pin = verifyTransactionPIN("Chama Contribution");
+  if (!pin) return;
+
+  try {
+    result.textContent = "Submitting contribution for server verification...";
+
+    const response = await apiRequest("/api/chama/contributions", {
+      method: "POST",
+      body: JSON.stringify({
+        chamaId: currentChamaGroup.id,
+        contributionMemberId: member.id,
+        amount,
+        pin
+      })
+    });
+
+    if (!response || response.success !== true) {
+      throw new Error(
+        response?.message || "The server did not confirm this contribution."
+      );
+    }
+
+    result.textContent =
+      (response.message || "Contribution recorded by the server.") +
+      (response.reference ? " Reference: " + response.reference : "");
+
+    this.reset();
+    await renderChamaContributionHistory();
+
+  } catch (error) {
+    result.textContent =
+      error.message || "Contribution was not recorded.";
+  }
+});
+
+
+/* CHAMA CONTRIBUTION HISTORY — SERVER RECORDS */
+
+async function renderChamaContributionHistory() {
+  const history = document.getElementById("chamaContributionHistory");
+  if (!history || !currentChamaGroup) return;
+
+  history.replaceChildren();
+  history.textContent = "Loading verified contribution records...";
+
+  try {
+    const response = await apiRequest(
+      "/api/chama/contributions?chamaId=" +
+      encodeURIComponent(currentChamaGroup.id),
+      { method: "GET" }
+    );
+
+    if (!response || response.success !== true) {
+      throw new Error(
+        response?.message || "Could not load contribution history."
+      );
+    }
+
+    const records = Array.isArray(response.contributions)
+      ? response.contributions
+      : [];
+
+    history.replaceChildren();
+
+    if (records.length === 0) {
+      history.textContent = "No server-recorded contributions yet.";
+      return;
+    }
+
+    records.forEach(item => {
+      const entry = document.createElement("div");
+
+      entry.style.cssText =
+        "background:#123f69;padding:12px;margin:8px 0;" +
+        "border:1px solid #c69a36;border-radius:10px;";
+
+      const details = document.createElement("p");
+      details.textContent =
+        (item.member_name || item.memberName || "Member") +
+        " contributed KSh " +
+        Number(item.amount || 0).toLocaleString("en-KE");
+
+      const reference = document.createElement("small");
+      reference.textContent =
+        "Reference: " + (item.reference || item.id || "Not available");
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (item.status || "UNKNOWN");
+
+      const date = document.createElement("small");
+      const dateValue = item.created_at || item.date || "";
+      date.textContent = dateValue
+        ? new Date(dateValue).toLocaleString("en-KE")
+        : "Date not recorded";
+
+      entry.append(details, reference, status, date);
+      history.appendChild(entry);
+    });
+
+  } catch (error) {
+    history.replaceChildren();
+    history.textContent =
+      error.message || "Unable to load contribution history.";
+  }
+}
+/* LOGOUT OF CHAMA */
+document.getElementById("chamaLogoutButton")
+.addEventListener("click", function() {
+  currentChamaGroup = null;
+  currentChamaMember = null;
+  selectedChamaGroup = null;
+
+  showChamaView("chamaMainMenu");
+});
+
+/* PRINT CHAMA CERTIFICATE */
+document.getElementById("certificatePrint")
+.addEventListener("click", function() {
+  window.print();
+});
+
+/* INITIAL CHAMA DIRECTORY */
+renderChamaDirectory();
+
+/* VERIFY CHAMA CERTIFICATE — SAFE CONNECTION */
+const verifyButton = document.getElementById("verifyCertificateButton");
+
+if (verifyButton) {
+  verifyButton.addEventListener("click", function() {
+    const codeInput = document.getElementById("certificateCodeInput");
+    const result = document.getElementById("certificateVerificationResult");
+
+    if (!codeInput || !result) return;
+
+    const enteredCode = codeInput.value.trim().toUpperCase();
+
+    if (!enteredCode) {
+      result.textContent = "Please enter a verification code.";
+      return;
+    }
+
+    const certificate = chamaCertificates.find(item =>
+      item.verificationCode.toUpperCase() === enteredCode
+    );
+
+    if (!certificate || certificate.status !== "ACTIVE") {
+      result.textContent = "Certificate not found or not active.";
+      return;
+    }
+
+    result.textContent =
+      "VERIFIED: " + certificate.chamaName +
+      " | Chairperson: " + certificate.chairpersonName +
+      " | Certificate: " + certificate.certificateNumber;
+  });
+}
+
+/* WAKauNduPAY — SERVER-VERIFIED TRANSACTION PIN */
+
+function verifyTransactionPIN(service) {
+  if (currentRole !== "member" || !currentCustomer) {
+    alert("Please log in as a member first.");
+    return null;
+  }
+
+  if (!sessionStorage.getItem("wakaunduApiToken")) {
+    alert("Your secure session has expired. Please log in again.");
+    return null;
+  }
+
+  const pin = prompt(
+    "Enter your four-digit transaction PIN to confirm " + service + ":"
+  );
+
+  if (pin === null) return null;
+
+  if (!/^\d{4}$/.test(pin)) {
+    alert("Your transaction PIN must contain exactly four digits.");
+    return null;
+  }
+
+  return pin;
+}
+
+
+/* BANKING FORMS — SERVER PROCESSING ONLY */
+
+document.querySelectorAll("form[data-demo-form]").forEach(form => {
+  form.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!this.reportValidity()) return;
+
+    if (currentRole !== "member" || !currentCustomer) {
+      alert("Please log in with an active member account.");
+      return;
+    }
+
+    const service = this.dataset.service || "Banking transaction";
+    const action = service.toLowerCase();
+
+    const amountField = this.querySelector('input[type="number"]');
+    const amount = amountField ? Number(amountField.value) : NaN;
+
+    const result = this.parentElement.querySelector(".result");
+
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
+      if (result) result.textContent = "Enter a valid whole KSh amount.";
+      return;
+    }
+
+    const pin = verifyTransactionPIN(service);
+    if (!pin) return;
+
+    const details = { pin };
+
+    const controls = Array.from(
+      this.querySelectorAll("input, select, textarea")
+    );
+
+    const selects = controls.filter(
+      item => item.tagName === "SELECT"
+    );
+
+    const textInputs = controls.filter(
+      item =>
+        item.tagName === "INPUT" &&
+        item.type !== "number" &&
+        item.type !== "hidden"
+    );
+
+    if (action.includes("send")) {
+      details.recipientName =
+        document.getElementById("sendRecipientName")?.value.trim() || "";
+
+      details.recipientPhone =
+        document.getElementById("sendRecipientPhone")?.value.trim() || "";
+    }
+
+    if (action.includes("airtime")) {
+      details.network = selects[0]?.value.trim() || "";
+      details.destination = textInputs[0]?.value.trim() || "";
+
+      if (!details.network || !details.destination) {
+        if (result) result.textContent =
+          "Select the network and enter the phone number.";
+        return;
+      }
+    }
+
+    if (action.includes("bill")) {
+      details.billType = selects[0]?.value.trim() || "";
+      details.accountReference = textInputs[0]?.value.trim() || "";
+
+      if (!details.billType || !details.accountReference) {
+        if (result) result.textContent =
+          "Select the bill type and enter its account reference.";
+        return;
+      }
+    }
+
+    if (action.includes("merchant")) {
+      details.destination = textInputs[0]?.value.trim() || "";
+
+      if (!details.destination) {
+        if (result) result.textContent =
+          "Enter the merchant Till or Paybill number.";
+        return;
+      }
+    }
+
+    if (action.includes("withdraw")) {
+      details.destination =
+        document.getElementById("withdrawDestination")?.value.trim() ||
+        textInputs[0]?.value.trim() || "";
+
+      if (!details.destination) {
+        if (result) result.textContent =
+          "Enter the withdrawal destination.";
+        return;
+      }
+    }
+
+    if (action.includes("deposit")) {
+      details.source = selects[0]?.value.trim() || "";
+
+      if (!details.source) {
+        if (result) result.textContent =
+          "Select the deposit channel.";
+        return;
+      }
+    }
+
+    if (action.includes("global transfer")) {
+      details.recipientName = textInputs[0]?.value.trim() || "";
+      details.recipientPhone = textInputs[1]?.value.trim() || "";
+      details.country = selects[0]?.value.trim() || "";
+
+      if (
+        !details.recipientName ||
+        !details.recipientPhone ||
+        !details.country
+      ) {
+        if (result) result.textContent =
+          "Complete the recipient name, phone and destination country.";
+        return;
+      }
+    }
+
+    const submitButton = this.querySelector(
+      'button[type="submit"], button:not([type])'
+    );
+
+    const originalButtonText = submitButton
+      ? submitButton.textContent
+      : "";
+
+    try {
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = "Processing securely...";
+      }
+
+      if (result) result.textContent =
+        "Submitting to WakaunduPay server. Please wait...";
+
+      const response = await addTransaction(service, amount, details);
+
+      if (result) {
+        result.textContent =
+          (response.message || service + " submitted successfully.") +
+          (response.referen
