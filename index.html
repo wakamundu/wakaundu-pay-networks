@@ -544,3 +544,47 @@
     <input id="customerPhone" type="tel" required placeholder="Enter phone number, e.g. 0710320770">
 
     <label>Identity Document Type</label>
+<!-- TRANSACTION HISTORY -->
+<section id="history" class="panel">
+  <h2>📋 Transaction History</h2>
+  <div id="transactionList">No demo transactions yet.</div>
+  <button class="back" data-home>Back to Home</button>
+</section>
+
+<!-- CUSTOMER CARE -->
+<section id="customer-care" class="panel">
+  <h2>☎️ Wakaûndū International Customer Care</h2>
+  <p>Global support for our customers.</p>
+
+  <button class="action" id="callSupport">Call Customer Care</button>
+  <p class="result" id="supportMessage"></p>
+
+  <hr>
+
+  <h3>Request a Callback</h3>
+  <form id="callbackForm">
+    <label>International phone number</label>
+    <input id="callbackPhone" type="tel" required placeholder="+254712345678">
+
+    <label>How can we help you?</label>
+    <textarea id="callbackReason" required placeholder="Describe your request"></textarea>
+
+    <button class="action" type="submit">Request Free Callback</button>
+  </form>
+
+  <p class="result" id="callbackMessage"></p>
+  <small>Callback requests are saved on this device only until an admin service is connected.</small>
+  <button class="back" data-home>Back to Home</button>
+</section>
+
+<footer>
+  <strong>Wakaûndū Pay Network Africa</strong><br>
+  Wakaûndū International<br>
+  Development demonstration — not connected to financial institutions.
+</footer>
+
+</main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
