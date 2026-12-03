@@ -1,3 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b2e">
+<meta name="description" content="Wakaûndū Pay Network Africa - Digital payments, savings and international financial services.">
+
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WakaunduPay">
+
+<title>Wakaûndū Pay Network Africa</title>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top-header">
+  <div id="identityHeaderContent">
+    <div id="loggedInDisplay" style="display:none;"></div>
+  </div>
+</header>
+<main>
+<!-- PUBLIC ACCESS PORTAL -->
+<section id="publicPortal" style="text-align:center;padding:20px 10px;">
+  <h2 style="color:#d6ad45;">SECURE PLATFORM ACCESS</h2>
+  <p>Welcome to WakaunduPay Global</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
+    <button class="register-btn" data-open="admin-login">
+      🛡️ ADMIN LOGIN
+    </button>
+
+    <button class="register-btn" data-open="md-login">
+      🏢 MANAGING DIRECTOR LOGIN
+    </button>
+
+    <button class="register-btn" data-open="member-login">
+      👤 MEMBER LOGIN/MEMBER REGISTRATION
+    </button>
+  </div>
+</section>
+
+<!-- MEMBER DASHBOARD CONTENT -->
+<section id="memberDashboardContent" style="display:none;">
+
+  <!-- TWO BALANCE CARDS -->
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;">
+
+    <div class="balance">
+      <small>ACCOUNT BALANCE</small>
+      <h3 id="accountBalance">KSh 0.00</h3>
+    </div>
+
+    <div class="balance">
+      <small>LOCKED SAVINGS</small>
+      <h3 id="savingsBalance">KSh 0.00</h3>
+    </div>
+
+  </div>
+
+  <button type="button" class="action" id="resetMemberPIN">
+    🔐 Recover / Reset PIN
+  </button>
+
+  <h3>Welcome to Wakaûndū Pay</h3>
+  <p>Choose a service below.</p>
+
+  <div class="grid">
+    <button class="action" data-open="international-banking">🏦 Banking & Financial Growth</button>
+    <button class="action" data-open="chama">👥 Chama Groups</button>
+    <button class="action" data-open="send">💸 Send / Receive Money</button>
+    <button class="action" data-open="airtime">📱 Buy Airtime</button>
+    <button class="action" data-open="bills">🧾 Pay Bills</button>
+    <button class="action" data-open="goods">🛍️ Buy Goods</button>
+    <button class="action" data-open="history">📋 Transactions</button>
+    <button class="action" data-open="customer-care">☎️ Customer Care</button>
+  </div>
+
+  <p id="message" aria-live="polite"></p>
+
+</section>
+<!-- END MEMBER DASHBOARD CONTENT -->
+
+<!-- ADMIN LOGIN -->
+<section id="admin-login" class="panel">
+  <h2>🛡️ WakaunduPay Admin Login</h2>
+
+  <form id="adminLoginForm">
+    <label>Administrator Username</label>
+    <input id="adminUsername" required autocomplete="username" placeholder="Enter admin username">
+
+    <label>Administrator Password</label>
+    <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Enter admin password">
+
+    <button class="action" type="submit">Admin Login</button>
+  </form>
+
+  <p id="adminLoginMessage" class="result"></p>
+  <button class="back" data-home>Back to Home</button>
+</section>
+
+<!-- MANAGING DIRECTOR LOGIN -->
+<section id="md-login" class="panel">
+  <h2>🏢 WakaunduPay Managing Director Login</h2>
+
+  <form id="mdLoginForm">
+    <label>Managing Director Username</label>
+    <input id="mdUsername" required autocomplete="username" placeholder="Enter MD username">
+
+    <label>Managing Director Password</label>
+    <input id="mdPassword" type="password" required autocomplete="current-password" placeholder="Enter MD password">
+
+    <button class="action" type="submit">Managing Director Login</button>
+  </form>
+
+  <p id="mdLoginMessage" class="result"></p>
+  <button class="back" data-home>Back to Home</button>
+</section>
+
+<!-- CEO ADMIN DASHBOARD -->
+<section id="ceo-dashboard" class="panel">
+  <h2 style="color:#d6ad45;text-align:center;margin:4px 0 8px;">
+    🛡️ CEO ADMIN DASHBOARD
+  </h2>
+<div id="ceoIdentityCard"
+     style="display:flex;align-items:center;gap:12px;
+     background:linear-gradient(135deg,#123f69,#071b2e);
+     border:1px solid #d6ad45;border-radius:12px;
+     padding:10px;margin:5px 0 10px;">
+
+    <div style="text-align:center;flex:0 0 92px;">
+      <img id="ceoProfilePhoto"
+           alt="CEO profile photo"
+           src=""
+           style="width:76px;height:76px;border-radius:50%;
+           object-fit:cover;border:2px solid #d6ad45;
+           background:#123f69;display:block;margin:auto;">
+      <label for="ceoPhotoUpload"
+             style="display:block;margin-top:6px;color:#d6ad45;
+             font-size:11px;font-weight:bold;cursor:pointer;">
+        📷 CHANGE PHOTO
+      </label>
+      <input id="ceoPhotoUpload" type="file" accept="image/*"
+             style="display:none;">
+    </div>
+
+    <div style="flex:1;min-width:0;">
+      <h3 style="color:#d6ad45;margin:2px 0 5px;">
+        CHIEF EXECUTIVE OFFICER
+      </h3>
+      <div id="ceoLoggedInDisplay"
+           style="font-size:12px;font-weight:bold;margin:4px 0;">
+        Not logged in
+      </div>
+      <p style="font-size:11px;margin:4px 0;">
+        Role: CEO / ADMIN
+      </p>
+      <p id="ceoMemberCount"
+         style="font-size:12px;color:#d6ad45;font-weight:bold;margin:5px 0;">
+        Registered Members: 0
+      </p>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+       gap:8px;width:100%;margin:8px 0 10px;">
+
+    <div style="min-width:0;background:#071b2e;border:1px solid #d6ad45;
+         border-radius:11px;padding:9px 5px;text-align:center;">
+      <p style="font-size:11px;font-weight:bold;color:#d6ad45;margin:2px 0 5px;">
+        CEO AVAILABLE BALANCE
+      </p>
+      <h2 id="ceoAvailableBalance"
+          style="font-size:17px;margin:3px 0;overflow-wrap:anywhere;">
+        KSh 0.00
+      </h2>
+    </div>
+
+    <div style="min-width:0;background:#071b2e;border:1px solid #d6ad45;
+         border-radius:11px;padding:9px 5px;text-align:center;">
+      <p style="font-size:11px;font-weight:bold;color:#d6ad45;margin:2px 0 5px;">
+        CEO PERSONAL SAVINGS
+      </p>
+      <h2 id="ceoSavingsBalance"
+          style="font-size:17px;margin:3px 0;overflow-wrap:anywhere;">
+        KSh 0.00
+      </h2>
+    </div>
+  </div>
+
+  <p style="font-size:10px;text-align:center;margin:0 0 8px;color:#d6ad45;">
+    Separate CEO demo wallet
+  </p>
+
+  <button type="button" class="action"
+          data-open="ceo-management"
+          style="width:100%;min-height:50px;font-size:14px;font-weight:bold;
+          border:1px solid #d6ad45;border-radius:11px;">
+    ⚙️ CENTRAL MANAGEMENT
+  </button>
+
+  <button class="back" data-home style="width:100%;margin-top:9px;">
+    ← Back to Home
+  </button>
+</section>
+
+
+<!-- WAKAUṄDŪPAY CENTRAL MANAGEMENT -->
+<section id="ceo-management" class="panel">
+  <h2 style="color:#d6ad45;">⚙️ CENTRAL MANAGEMENT</h2>
+  <p>WakaunduPay Global — Unified Platform Administration</p>
+
+  <div class="grid">
+    <button type="button" class="action"
+      data-open="management-members">
+      👥 Members & Chama Management
+    </button>
+
+    <button type="button" class="action"
+      data-open="management-finance">
+      🏦 Finance & Operations
+    </button>
+
+    <button type="button" class="action"
+      data-open="management-admin">
+      🛡️ Administration & Oversight
+    </button>
+  </div>
+
+  <button type="button" data-open="ceo-dashboard" class="back">
+    ← Back to CEO Dashboard
+  </button>
+</section>
+
+<!-- MANAGEMENT SECTION 1: MEMBERS AND CHAMA -->
+<section id="management-members" class="panel">
+  <h2 style="color:#d6ad45;">👥 MEMBERS & CHAMA MANAGEMENT</h2>
+  <p>Manage member accounts, Chama groups and member security.</p>
+
+  <div class="grid">
+    <button type="button" class="action"
+      data-open="ceo-member-controls">
+      👤 Member Accounts
+    </button>
+
+    <button type="button" class="action"
+      data-open="ceo-chama-controls">
+      👥 Chama Management
+    </button>
+
+    <button type="button" class="action"
+      data-open="ceo-pin-controls">
+      🔐 PIN Reset Approvals
+    </button>
+  </div>
+
+  <button type="button" data-open="ceo-management" class="back">
+    ← Back to Management
+  </button>
+</section>
 <!-- MANAGEMENT SECTION 2: FINANCE AND OPERATIONS -->
 <section id="management-finance" class="panel">
   <h2 style="color:#d6ad45;">🏦 FINANCE & OPERATIONS</h2>
