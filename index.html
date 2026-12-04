@@ -2,705 +2,777 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071b2e">
 <title>Wakaûndū Pay Network Africa</title>
 <style>
-:root{
+:root {
   --navy:#071b2e;
   --blue:#123f69;
   --gold:#d6ad45;
   --gold2:#f3c64e;
-  --white:#fff;
-  --muted:#aebdca;
-  --panel:#102b43;
-  --line:#29465f;
-  --red:#ff7777;
-  --green:#65d6a0;
+  --white:#ffffff;
+  --muted:#a9bacb;
+  --panel:#102d48;
+  --line:rgba(214,173,69,.3);
+  --green:#20b779;
+  --red:#e35d5d;
 }
-*{box-sizing:border-box}
-body{
+* {box-sizing:border-box}
+body {
   margin:0;
-  min-height:100vh;
-  background:linear-gradient(145deg,#061522,#0b2d4b);
-  color:var(--white);
   font-family:Arial,Helvetica,sans-serif;
+  color:var(--white);
+  background:linear-gradient(145deg,#061522,#0b2943 55%,#071b2e);
+  min-height:100vh;
 }
-header{
-  padding:17px 15px;
-  text-align:center;
-  border-bottom:1px solid var(--line);
-  background:#071b2e;
-}
-.brand{
-  color:var(--gold2);
-  font-size:23px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-.global{
-  color:#fff;
-  font-size:10px;
-  letter-spacing:5px;
-  margin-top:3px;
-}
-.tagline{
-  color:var(--muted);
-  font-size:11px;
-  margin-top:9px;
-}
-main{
-  width:min(100%,520px);
-  margin:auto;
-  padding:17px 13px 35px;
-}
-.panel{
-  background:linear-gradient(145deg,#123653,#0d263d);
-  border:1px solid var(--line);
-  border-radius:15px;
-  padding:17px;
-  margin:13px 0;
-  box-shadow:0 8px 25px #0003;
-}
-h2{
-  color:var(--gold2);
-  font-size:18px;
-  margin:0 0 13px;
-}
-h3{
-  color:var(--gold);
-  font-size:14px;
-  margin:0 0 8px;
-}
-p{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.5;
-}
-label{
-  display:block;
-  color:#dce7ef;
-  font-size:12px;
-  margin:12px 0 6px;
-}
-input,select{
-  width:100%;
-  min-height:43px;
-  padding:11px;
-  border-radius:9px;
-  border:1px solid #45627a;
-  background:#071b2e;
-  color:white;
-  font-size:14px;
-  outline:none;
-}
-input:focus,select:focus{
-  border-color:var(--gold);
-}
-button{
-  width:100%;
-  min-height:43px;
+button,input,select,textarea {font:inherit}
+button {
   border:0;
-  border-radius:9px;
-  padding:11px;
-  margin-top:11px;
-  background:linear-gradient(100deg,#bd8d2b,#f3c64e);
-  color:#071b2e;
-  font-size:13px;
-  font-weight:800;
   cursor:pointer;
+  border-radius:10px;
+  padding:12px 14px;
+  font-weight:700;
 }
-button.secondary{
-  background:#173e5e;
+button:disabled {opacity:.5;cursor:not-allowed}
+.primary {
+  color:#17202a;
+  background:linear-gradient(120deg,var(--gold),var(--gold2));
+}
+.secondary {
   color:white;
-  border:1px solid #45627a;
+  background:#17466e;
+  border:1px solid var(--line);
 }
-button.danger{
-  background:#652f38;
-  color:white;
-  border:1px solid #a84b59;
+.danger {background:#762d35;color:white}
+.small {padding:8px 11px;font-size:12px}
+.hidden {display:none!important}
+header {
+  position:sticky;
+  top:0;
+  z-index:5;
+  padding:12px 14px;
+  background:rgba(5,20,34,.97);
+  border-bottom:1px solid var(--line);
 }
-button:disabled{
-  opacity:.55;
-  cursor:wait;
-}
-.switch{
-  color:var(--gold2);
-  text-align:center;
-  font-size:13px;
-  padding:14px 5px 3px;
-  cursor:pointer;
-}
-.status{
-  display:none;
-  padding:11px;
-  margin-top:12px;
-  border-radius:8px;
-  font-size:12px;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
-.status.good{
-  display:block;
-  color:#a8f2ce;
-  background:#123e34;
-  border:1px solid #286d56;
-}
-.status.bad{
-  display:block;
-  color:#ffd0d0;
-  background:#4a222b;
-  border:1px solid #853b49;
-}
-.small{
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
-}
-.hidden{display:none!important}
-.profile{
+.brand {
   display:flex;
+  align-items:center;
   justify-content:space-between;
   gap:10px;
-  align-items:center;
 }
-.profile strong{
+.brand strong {
+  display:block;
   color:var(--gold2);
-  font-size:15px;
+  letter-spacing:1.3px;
+  font-size:18px;
 }
-.pill{
-  color:#a8f2ce;
-  border:1px solid #286d56;
-  background:#123e34;
-  border-radius:20px;
-  padding:5px 9px;
-  font-size:10px;
+.brand small {color:var(--muted);font-size:10px;letter-spacing:1px}
+#loggedDisplay {
+  color:var(--gold2);
+  font-size:11px;
+  text-align:right;
+  max-width:48%;
+  overflow-wrap:anywhere;
 }
-.stat{
-  padding:13px;
+main {
+  width:min(100%,650px);
+  margin:auto;
+  padding:14px;
+}
+.hero {
+  text-align:center;
+  padding:28px 14px 20px;
+}
+.hero h1 {
+  color:var(--gold2);
+  font-size:25px;
+  line-height:1.2;
+  margin:5px 0 10px;
+}
+.hero p {color:var(--muted);font-size:13px;line-height:1.5}
+.hero .slogan {color:var(--gold);font-weight:700}
+.panel {
+  background:rgba(16,45,72,.92);
   border:1px solid var(--line);
-  border-radius:10px;
-  margin-top:10px;
-  background:#071b2e;
+  border-radius:15px;
+  padding:15px;
+  margin:12px 0;
+  box-shadow:0 8px 25px rgba(0,0,0,.15);
 }
-.stat span{
+.panel h2,.panel h3 {margin:0 0 12px;color:var(--gold2)}
+.panel h2 {font-size:18px}
+.panel h3 {font-size:15px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+.grid button {min-height:58px;font-size:13px}
+.field {margin:10px 0}
+.field label {
   display:block;
   color:var(--muted);
-  font-size:11px;
+  font-size:12px;
+  margin-bottom:5px;
 }
-.stat strong{
-  display:block;
+.field input,.field select,.field textarea {
+  width:100%;
+  min-width:0;
+  padding:12px;
+  color:white;
+  background:#071b2e;
+  border:1px solid #31516d;
+  border-radius:9px;
+  outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus {
+  border-color:var(--gold);
+}
+.field select option {background:#071b2e}
+.row {display:flex;gap:9px;align-items:center}
+.row > * {flex:1;min-width:0}
+.actions {display:flex;gap:8px;flex-wrap:wrap}
+.actions button {flex:1}
+.notice {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+.status {
+  margin:10px 0;
+  padding:10px;
+  border-radius:9px;
+  font-size:12px;
+  line-height:1.45;
+  background:#092238;
+  border:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+.status.good {border-color:var(--green);color:#a8f0d0}
+.status.bad {border-color:var(--red);color:#ffc1c1}
+.balance {
+  font-size:22px;
+  font-weight:800;
   color:var(--gold2);
-  font-size:17px;
-  margin-top:6px;
 }
-footer{
-  text-align:center;
-  color:#8299aa;
-  font-size:10px;
-  padding:20px 8px;
+.metric {
+  padding:12px;
+  border-radius:11px;
+  background:#092238;
+  border:1px solid var(--line);
+}
+.metric small {display:block;color:var(--muted);font-size:11px}
+.metric strong {display:block;margin-top:6px;font-size:18px}
+.photo {
+  width:82px;height:82px;object-fit:cover;
+  border-radius:50%;border:2px solid var(--gold);
+  display:block;margin:8px auto;
+  background:#071b2e;
+}
+footer {
+  text-align:center;color:var(--muted);
+  font-size:10px;padding:20px 10px 30px;
+}
+#appModal {
+  position:fixed;inset:0;z-index:20;
+  display:none;align-items:center;justify-content:center;
+  padding:12px;background:rgba(0,0,0,.78);
+}
+#appModal.open {display:flex}
+.modalBox {
+  width:min(100%,570px);
+  max-height:90vh;
+  display:flex;flex-direction:column;
+  background:#0b2943;border:1px solid var(--gold);
+  border-radius:15px;overflow:hidden;
+}
+.modalHead {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;padding:12px 14px;
+  background:#071b2e;border-bottom:1px solid var(--line);
+}
+.modalHead strong {color:var(--gold2);font-size:14px}
+.modalBody {overflow-y:auto;padding:12px;overscroll-behavior:contain}
+.modalHead button {padding:7px 11px}
+.item {
+  padding:10px;margin:7px 0;border-radius:9px;
+  background:#092238;border:1px solid rgba(214,173,69,.2);
+  font-size:12px;line-height:1.5;overflow-wrap:anywhere;
+}
+.item b {color:var(--gold2)}
+@media(max-width:360px) {
+  main {padding:9px}
+  .grid {gap:7px}
+  .grid button {font-size:11px;padding:10px 6px}
+  .hero h1 {font-size:22px}
 }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">WAKAÛNDŪ PAY</div>
-  <div class="global">GLOBAL</div>
-  <div class="tagline">
-    Connect • Pay • Save • Grow Worldwide
+  <div class="brand">
+    <div>
+      <strong>WAKAÛNDŪ PAY</strong>
+      <small>GLOBAL • AFRICA</small>
+    </div>
+    <div id="loggedDisplay">Welcome</div>
   </div>
 </header>
 
 <main>
-
-  <section class="panel">
-    <h3>NETWORK CONNECTION</h3>
-    <label for="workerUrl">Cloudflare Worker URL</label>
-    <input id="workerUrl"
-      type="url"
-      placeholder="https://your-worker.your-subdomain.workers.dev">
-    <button class="secondary" id="healthButton"
-      type="button" onclick="checkConnection()">
-      CHECK CLOUD CONNECTION
-    </button>
-    <div id="connectionStatus" class="status"></div>
-    <p class="small">
-      Enter the deployed Worker address once. This page saves it
-      on this device for future visits.
-    </p>
-  </section>
-
-  <section id="welcomePanel" class="panel">
-    <h2>Welcome to Wakaundū Pay</h2>
-    <p>
-      One network. One member account. Access your account
-      from different phones using your registered phone number
-      and PIN.
-    </p>
-    <button type="button" onclick="showPanel('loginPanel')">
-      MEMBER LOGIN
-    </button>
-    <button class="secondary" type="button"
-      onclick="showPanel('registerPanel')">
-      CREATE MEMBER ACCOUNT
-    </button>
-  </section>
-
-  <section id="registerPanel" class="panel hidden">
-    <h2>Member Registration</h2>
-    <p>Register your account with the secure cloud network.</p>
-
-    <form id="registerForm">
-      <label for="fullName">Full name</label>
-      <input id="fullName" name="fullName"
-        autocomplete="name" required maxlength="100">
-
-      <label for="regPhone">Phone number</label>
-      <input id="regPhone" name="phone"
-        type="tel" autocomplete="tel"
-        placeholder="e.g. 07XXXXXXXX" required>
-
-      <label for="idType">Identification type</label>
-      <select id="idType" name="idType" required>
-        <option value="National ID">National ID</option>
-        <option value="Passport">Passport</option>
-      </select>
-
-      <label for="idNumber">ID or passport number</label>
-      <input id="idNumber" name="idNumber"
-        required maxlength="60">
-
-      <label for="regPin">Create 4-digit PIN</label>
-      <input id="regPin" name="pin"
-        type="password" inputmode="numeric"
-        pattern="[0-9]{4}" minlength="4" maxlength="4"
-        autocomplete="new-password" required>
-
-      <label for="confirmPin">Confirm PIN</label>
-      <input id="confirmPin"
-        type="password" inputmode="numeric"
-        pattern="[0-9]{4}" minlength="4" maxlength="4"
-        autocomplete="new-password" required>
-
-      <button id="registerButton" type="submit">
-        REGISTER MEMBER
-      </button>
-    </form>
-
-    <div id="registerStatus" class="status"></div>
-    <div class="switch" onclick="showPanel('loginPanel')">
-      Already registered? Sign in
-    </div>
-    <div class="switch" onclick="showPanel('welcomePanel')">
-      Back
-    </div>
-  </section>
-
-  <section id="loginPanel" class="panel hidden">
-    <h2>Member Login</h2>
-    <p>Use the phone number and PIN registered with the network.</p>
-
-    <form id="loginForm">
-      <label for="loginPhone">Phone number</label>
-      <input id="loginPhone" name="phone"
-        type="tel" autocomplete="username" required>
-
-      <label for="loginPin">4-digit PIN</label>
-      <input id="loginPin" name="pin"
-        type="password" inputmode="numeric"
-        pattern="[0-9]{4}" minlength="4" maxlength="4"
-        autocomplete="current-password" required>
-
-      <button id="loginButton" type="submit">
-        SECURE LOGIN
-      </button>
-    </form>
-
-    <div id="loginStatus" class="status"></div>
-    <div class="switch" onclick="showPanel('registerPanel')">
-      New member? Register
-    </div>
-    <div class="switch" onclick="showPanel('welcomePanel')">
-      Back
-    </div>
-  </section>
-
-  <section id="memberPanel" class="panel hidden">
-    <div class="profile">
-      <div>
-        <h2 style="margin-bottom:5px">Member Account</h2>
-        <strong id="memberName">Member</strong>
-        <div class="small" id="memberPhone"></div>
+  <section class="hero" id="homeScreen">
+    <h1>Wakaûndū Pay Network Africa</h1>
+    <p class="slogan">Connect • Pay • Save • Grow Worldwide</p>
+    <p>Your World, Our Priority.</p>
+    <div class="panel">
+      <div class="grid">
+        <button class="primary" onclick="openModal('Member Login',loginForm())">Member Login</button>
+        <button class="secondary" onclick="openModal('Member Registration',registerForm())">Register</button>
+        <button class="secondary" onclick="openModal('CEO Login',staffForm('ceo'))">CEO Login</button>
+        <button class="secondary" onclick="openModal('MD Login',staffForm('md'))">MD Login</button>
       </div>
-      <span class="pill">SIGNED IN</span>
     </div>
-
-    <div class="stat">
-      <span>Account status</span>
-      <strong id="memberAccountStatus">Connected</strong>
-    </div>
-
-    <div class="stat">
-      <span>Cloud wallet</span>
-      <strong id="walletStatus">Provisioned by registration</strong>
-      <p class="small">
-        Live balances are not displayed until a wallet-balance
-        endpoint is available in the Worker.
-      </p>
-    </div>
-
-    <div class="stat">
-      <span>Cloud session</span>
-      <strong>Active</strong>
-      <p class="small" id="sessionExpiry"></p>
-    </div>
-
-    <button class="secondary" type="button"
-      onclick="showPanel('accountDetailsPanel')">
-      MY ACCOUNT DETAILS
-    </button>
-
-    <button class="danger" type="button" onclick="logout()">
-      LOG OUT
-    </button>
-    <div id="memberStatus" class="status"></div>
   </section>
 
-  <section id="accountDetailsPanel" class="panel hidden">
-    <h2>Account Details</h2>
-    <div class="stat">
-      <span>Member name</span>
-      <strong id="detailName"></strong>
+  <section id="memberDashboard" class="hidden">
+    <div class="panel">
+      <h2 id="memberWelcome">Member Dashboard</h2>
+      <div class="grid">
+        <div class="metric"><small>Available Wallet</small><strong id="availableBalance">KES 0</strong></div>
+        <div class="metric"><small>Savings</small><strong id="savingsBalance">KES 0</strong></div>
+        <div class="metric"><small>Locked Savings</small><strong id="lockedBalance">KES 0</strong></div>
+        <div class="metric"><small>Account</small><strong id="memberStatus">ACTIVE</strong></div>
+      </div>
     </div>
-    <div class="stat">
-      <span>Phone</span>
-      <strong id="detailPhone"></strong>
+    <div class="panel">
+      <h3>Member Services</h3>
+      <div class="grid">
+        <button class="secondary" onclick="openModal('Send / Receive',transferForm())">Send / Receive</button>
+        <button class="secondary" onclick="openModal('Banking Services',bankingForm())">Banking Services</button>
+        <button class="secondary" onclick="openModal('Chama Groups',chamaForm())">Chama Groups</button>
+        <button class="secondary" onclick="openModal('Buy Airtime',airtimeForm())">Buy Airtime</button>
+        <button class="secondary" onclick="openModal('Pay & Buy Goods',goodsForm())">Pay & Buy Goods</button>
+        <button class="secondary" onclick="loadTransactions()">Transactions</button>
+      </div>
     </div>
-    <div class="stat">
-      <span>Member ID</span>
-      <strong id="detailId"></strong>
+    <div class="actions">
+      <button class="danger" onclick="logout()">Logout</button>
     </div>
-    <div class="stat">
-      <span>Identification</span>
-      <strong id="detailIdType"></strong>
-    </div>
-    <button type="button" onclick="showPanel('memberPanel')">
-      BACK TO ACCOUNT
-    </button>
   </section>
 
+  <section id="staffDashboard" class="hidden">
+    <div class="panel">
+      <h2 id="staffWelcome">Management Oversight</h2>
+      <p class="notice">Management monitoring and transaction oversight.</p>
+      <div class="grid">
+        <div class="metric"><small>Registered Members</small><strong id="countMembers">0</strong></div>
+        <div class="metric"><small>Transactions</small><strong id="countTransactions">0</strong></div>
+        <div class="metric"><small>Chamas</small><strong id="countChamas">0</strong></div>
+        <div class="metric"><small>Chama Contributions</small><strong id="countContributions">0</strong></div>
+      </div>
+      <div class="actions" style="margin-top:12px">
+        <button class="primary" onclick="loadMonitoring()">Refresh Monitoring</button>
+        <button class="secondary" onclick="loadTransactions()">All Transactions</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Management Controls</h3>
+      <p class="notice">CEO and MD can review recorded activity. Additional member, Chama and finance administration controls require their corresponding API services.</p>
+      <button class="secondary" onclick="loadMonitoring()">Refresh Reports</button>
+    </div>
+    <button class="danger" onclick="logout()">Logout</button>
+  </section>
+
+  <div id="pageMessage" class="status hidden"></div>
 </main>
 
+<div id="appModal">
+  <div class="modalBox">
+    <div class="modalHead">
+      <strong id="modalTitle">Wakaûndū Pay</strong>
+      <button class="danger small" onclick="closeModal()">Close</button>
+    </div>
+    <div class="modalBody" id="modalBody"></div>
+  </div>
+</div>
+
 <footer>
-  Wakaûndū Pay Network Africa<br>
-  Your World, Our Priority.
-</footer>
-<script>
-"use strict";
+  Wakaûndū Pay Network Africa • Connect • Pay • Save • Grow Worldwide
+  </footer>
+  <script>
+const API = "https://wakaundupay-api.livntesy.workers.dev";
+let sessionToken = sessionStorage.getItem("wakaunduApiToken") || "";
+let currentUser = null;
+let currentRole = "";
 
-const API_KEY = "wakaunduPayNetworkSession";
-const WORKER_KEY = "wakaunduPayWorkerURL";
-const SESSION_DAYS = 7;
-
-let currentMember = null;
-
-const $ = id => document.getElementById(id);
-
-function showPanel(panelId) {
-  [
-    "welcomePanel",
-    "registerPanel",
-    "loginPanel",
-    "memberPanel",
-    "accountDetailsPanel"
-  ].forEach(id => $(id).classList.add("hidden"));
-
-  $(panelId).classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
+function money(value) {
+  return "KES " + Number(value || 0).toLocaleString("en-KE");
 }
-
-function showMessage(id,message,good=false) {
-  const box = $(id);
-  box.textContent = message;
-  box.className = "status " + (good ? "good" : "bad");
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
 }
-
-function workerURL() {
-  const value = $("workerUrl").value.trim().replace(/\/+$/,"");
-
-  if (!value) {
-    throw new Error("Enter your deployed Cloudflare Worker URL first.");
-  }
-
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(value)) {
-    throw new Error("Enter a valid HTTPS Worker URL.");
-  }
-
-  localStorage.setItem(WORKER_KEY,value);
-  return value;
+function openModal(title, html) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalBody").innerHTML = html;
+  document.getElementById("appModal").classList.add("open");
 }
-
-async function apiRequest(path,method="GET",body=null,token=null) {
-  const base = workerURL();
-  const headers = {"Accept":"application/json"};
-
-  if (body !== null) {
-    headers["Content-Type"] = "application/json";
+function closeModal() {
+  document.getElementById("appModal").classList.remove("open");
+}
+function message(text, good = false) {
+  const el = document.getElementById("pageMessage");
+  el.textContent = text;
+  el.className = "status " + (good ? "good" : "bad");
+  el.classList.remove("hidden");
+}
+function modalMessage(text, good = false) {
+  const el = document.getElementById("modalMessage");
+  if (!el) return message(text, good);
+  el.textContent = text;
+  el.className = "status " + (good ? "good" : "bad");
+}
+async function api(path, options = {}) {
+  const headers = {"Content-Type":"application/json",...(options.headers || {})};
+  if (sessionToken) headers.Authorization = "Bearer " + sessionToken;
+  const response = await fetch(API + path, {
+    ...options, headers
+  });
+  let result;
+  try { result = await response.json(); }
+  catch { throw new Error("The API returned an unreadable response."); }
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "Request failed.");
   }
-
-  if (token) {
-    headers["Authorization"] = "Bearer " + token;
-  }
-
-  let response;
-
+  return result;
+}
+function loginForm() {
+  return `
+    <div class="field"><label>Phone number</label><input id="loginPhone" type="tel" placeholder="Phone number"></div>
+    <div class="field"><label>Four-digit PIN</label><input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN"></div>
+    <button class="primary" onclick="memberLogin()">Login</button>
+    <div id="modalMessage" class="status hidden"></div>`;
+}
+function registerForm() {
+  return `
+    <div class="field"><label>Full name</label><input id="regName" autocomplete="name" placeholder="Full name"></div>
+    <div class="field"><label>Phone number</label><input id="regPhone" type="tel" placeholder="+254..."></div>
+    <div class="row">
+      <div class="field"><label>ID type</label><select id="regIdType"><option>National ID</option><option>Passport</option></select></div>
+      <div class="field"><label>ID / Passport number</label><input id="regIdNumber" placeholder="Number"></div>
+    </div>
+    <div class="field"><label>Create four-digit PIN</label><input id="regPin" type="password" inputmode="numeric" maxlength="4"></div>
+    <div class="field"><label>Confirm PIN</label><input id="regPin2" type="password" inputmode="numeric" maxlength="4"></div>
+    <div class="field"><label>Profile photo (optional)</label><input id="regPhoto" type="file" accept="image/*" onchange="previewPhoto(event)"></div>
+    <img id="photoPreview" class="photo hidden" alt="Profile photo preview">
+    <p class="notice">Your profile photo is saved on this device for display. It is not uploaded to the server by this registration form.</p>
+    <button class="primary" onclick="registerMember()">Create Account</button>
+    <div id="modalMessage" class="status hidden"></div>`;
+}
+function staffForm(role) {
+  return `
+    <div class="field"><label>Username</label><input id="staffUsername" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="staffPassword" type="password" autocomplete="current-password"></div>
+    <button class="primary" onclick="staffLogin('${role}')">Login as ${role.toUpperCase()}</button>
+    <div id="modalMessage" class="status hidden"></div>`;
+}
+function transferForm() {
+  return `
+    <h3>Send money to a member</h3>
+    <div class="field"><label>Recipient phone number</label><input id="transferPhone" type="tel" placeholder="Registered member phone"></div>
+    <div class="field"><label>Amount (KES)</label><input id="transferAmount" type="number" min="1"></div>
+    <div class="field"><label>Transaction PIN</label><input id="transferPin" type="password" inputmode="numeric" maxlength="4"></div>
+    <button class="primary" onclick="sendMoney()">Send Money</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">Transfers are available between active registered member wallets.</p>`;
+}
+function bankingForm() {
+  return `
+    <h3>WakaunduPay Banking Services</h3>
+    <div class="grid">
+      <button class="secondary" onclick="depositForm()">Deposit</button>
+      <button class="secondary" onclick="withdrawForm()">Withdrawal Request</button>
+      <button class="secondary" onclick="savingsInfo()">Savings</button>
+      <button class="secondary" onclick="savingsInfo()">Locked Savings</button>
+      <button class="secondary" onclick="transferFormOpen()">Local Transfer</button>
+      <button class="secondary" onclick="globalTransferForm()">Global Transfer</button>
+    </div>
+    <div id="bankingArea"></div>`;
+}
+function depositForm() {
+  document.getElementById("bankingArea").innerHTML = `
+    <h3>Deposit Request</h3>
+    <div class="field"><label>Amount (KES)</label><input id="depositAmount" type="number" min="1"></div>
+    <div class="field"><label>Payment channel</label><select id="depositChannel"><option>M-Pesa</option><option>Bank</option><option>Other</option></select></div>
+    <div class="field"><label>Transaction PIN</label><input id="depositPin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="requestDeposit()">Submit Deposit Request</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">Funds are not credited until payment is verified.</p>`;
+}
+function withdrawForm() {
+  document.getElementById("bankingArea").innerHTML = `
+    <h3>Withdrawal Request</h3>
+    <div class="field"><label>Amount (KES)</label><input id="withdrawAmount" type="number" min="1"></div>
+    <div class="field"><label>Withdrawal destination</label><input id="withdrawDestination" placeholder="M-Pesa number or bank details"></div>
+    <div class="field"><label>Transaction PIN</label><input id="withdrawPin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="requestService('WITHDRAWAL', 'withdrawAmount','withdrawPin','withdrawDestination')">Submit Withdrawal Request</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">This records a pending request. It does not send money until approved and connected to a payment provider.</p>`;
+}
+function savingsInfo() {
+  document.getElementById("bankingArea").innerHTML = `
+    <div class="status">Your savings and locked savings balances are displayed on your dashboard. Savings deposits and withdrawals need their dedicated approved processing workflow before funds can be moved.</div>`;
+}
+function transferFormOpen() {
+  document.getElementById("bankingArea").innerHTML =
+    `<p class="notice">Use Send / Receive on your dashboard to transfer to another registered member.</p>`;
+}
+function globalTransferForm() {
+  document.getElementById("bankingArea").innerHTML = `
+    <h3>Global Transfer Request</h3>
+    <div class="field"><label>Recipient full name</label><input id="globalName"></div>
+    <div class="field"><label>Country</label><input id="globalCountry"></div>
+    <div class="field"><label>Bank / Wallet details</label><input id="globalDestination"></div>
+    <div class="field"><label>Amount (KES)</label><input id="globalAmount" type="number" min="1"></div>
+    <div class="field"><label>Transaction PIN</label><input id="globalPin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="submitGlobalTransfer()">Submit Global Transfer Request</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">This records a pending request. International settlement is not yet connected.</p>`;
+}
+function chamaForm() {
+  return `
+    <h3>Chama Groups</h3>
+    <div class="field"><label>Chama ID</label><input id="chamaId" placeholder="Enter your registered Chama ID"></div>
+    <div class="field"><label>Contribution amount (KES)</label><input id="chamaAmount" type="number" min="1"></div>
+    <div class="field"><label>Transaction PIN</label><input id="chamaPin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="contributeChama()">Make Contribution</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">You must already be registered as a member of the Chama.</p>`;
+}
+function airtimeForm() {
+  return `
+    <h3>Buy Airtime</h3>
+    <div class="field"><label>Phone number</label><input id="airtimePhone" type="tel"></div>
+    <div class="field"><label>Network</label><select id="airtimeNetwork"><option>Safaricom</option><option>Airtel</option><option>Telkom</option></select></div>
+    <div class="field"><label>Amount (KES)</label><input id="airtimeAmount" type="number" min="1"></div>
+    <div class="field"><label>Transaction PIN</label><input id="airtimePin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="requestAirtime()">Submit Airtime Request</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">Airtime is recorded as pending until a mobile network provider is connected.</p>`;
+}
+function goodsForm() {
+  return `
+    <h3>Pay & Buy Goods</h3>
+    <div class="field"><label>Merchant / Till / Paybill</label><input id="goodsMerchant"></div>
+    <div class="field"><label>Account or order reference</label><input id="goodsReference"></div>
+    <div class="field"><label>Amount (KES)</label><input id="goodsAmount" type="number" min="1"></div>
+    <div class="field"><label>Transaction PIN</label><input id="goodsPin" type="password" maxlength="4"></div>
+    <button class="primary" onclick="requestGoods()">Submit Payment Request</button>
+    <div id="modalMessage" class="status hidden"></div>
+    <p class="notice">Merchant settlement is pending until a payment provider is integrated.</p>`;
+}
+function previewPhoto(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) return modalMessage("Please select an image.");
+  if (file.size > 5 * 1024 * 1024) return modalMessage("Photo must be 5 MB or smaller.");
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = document.getElementById("photoPreview");
+    img.src = reader.result;
+    img.classList.remove("hidden");
+    window.pendingProfilePhoto = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+async function registerMember() {
   try {
-    response = await fetch(base + path,{
-      method,
-      headers,
-      body: body === null ? undefined : JSON.stringify(body),
-      cache:"no-store"
+    const fullName = document.getElementById("regName").value.trim();
+    const phone = document.getElementById("regPhone").value.trim();
+    const idType = document.getElementById("regIdType").value;
+    const idNumber = document.getElementById("regIdNumber").value.trim();
+    const pin = document.getElementById("regPin").value;
+    const pin2 = document.getElementById("regPin2").value;
+    if (pin !== pin2) throw new Error("PIN confirmation does not match.");
+    const result = await api("/api/register", {
+      method:"POST",
+      body:JSON.stringify({fullName,phone,idType,idNumber,pin})
     });
-  } catch (error) {
-    throw new Error(
-      "Cannot reach the Cloudflare Worker. Check the Worker URL, deployment and CORS settings."
-    );
-  }
-
-  let data;
-
-  try {
-    data = await response.json();
-  } catch (error) {
-    throw new Error("The Worker returned an invalid response.");
-  }
-
-  if (!response.ok || data.success === false) {
-    throw new Error(
-      data.message || data.error || "Request failed. Please try again."
-    );
-  }
-
-  return data;
+    if (window.pendingProfilePhoto) {
+      localStorage.setItem("wp_photo_" + phone, window.pendingProfilePhoto);
+    }
+    modalMessage(result.message || "Registration successful.", true);
+  } catch (error) { modalMessage(error.message); }
 }
-
-function setBusy(buttonId,busy,text) {
-  const button = $(buttonId);
-  button.disabled = busy;
-
-  if (busy) {
-    button.dataset.oldText = button.textContent;
-    button.textContent = text;
+async function memberLogin() {
+  try {
+    const phone = document.getElementById("loginPhone").value.trim();
+    const pin = document.getElementById("loginPin").value;
+    const result = await api("/api/login", {
+      method:"POST",body:JSON.stringify({phone,pin})
+    });
+    sessionToken = result.token;
+    sessionStorage.setItem("wakaunduApiToken",sessionToken);
+    currentUser = result.member;
+    currentRole = "member";
+    closeModal();
+    showDashboard();
+    await loadWallet();
+  } catch (error) { modalMessage(error.message); }
+}
+async function staffLogin(role) {
+  try {
+    const username = document.getElementById("staffUsername").value.trim();
+    const password = document.getElementById("staffPassword").value;
+    const result = await api("/api/staff/login", {
+      method:"POST",body:JSON.stringify({role,username,password})
+    });
+    sessionToken = result.token;
+    sessionStorage.setItem("wakaunduApiToken",sessionToken);
+    currentUser = result.staff;
+    currentRole = role;
+    closeModal();
+    showDashboard();
+    await loadMonitoring();
+  } catch (error) { modalMessage(error.message); }
+}
+function showDashboard() {
+  document.getElementById("homeScreen").classList.add("hidden");
+  document.getElementById("memberDashboard").classList.toggle("hidden",currentRole !== "member");
+  document.getElementById("staffDashboard").classList.toggle("hidden",!["ceo","md"].includes(currentRole));
+  const name = currentUser?.full_name || currentUser?.username || currentRole;
+  document.getElementById("loggedDisplay").textContent = name + " • " + currentRole.toUpperCase();
+  if (currentRole === "member") {
+    document.getElementById("memberWelcome").textContent = "Welcome, " + name;
+    document.getElementById("memberStatus").textContent = currentUser.status || "ACTIVE";
   } else {
-    button.textContent = button.dataset.oldText || text;
+    document.getElementById("staffWelcome").textContent = currentRole.toUpperCase() + " Oversight";
   }
 }
-
-async function checkConnection() {
-  const button = $("healthButton");
-  button.disabled = true;
-  button.textContent = "CHECKING...";
-
-  try {
-    const result = await apiRequest("/api/health");
-
-    showMessage(
-      "connectionStatus",
-      result.message || "Cloudflare Worker connection successful.",
-      true
-    );
-  } catch (error) {
-    showMessage("connectionStatus",error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "CHECK CLOUD CONNECTION";
-  }
-}
-
-$("registerForm").addEventListener("submit",async function(event) {
-  event.preventDefault();
-
-  const fullName = $("fullName").value.trim();
-  const phone = $("regPhone").value.trim();
-  const idType = $("idType").value;
-  const idNumber = $("idNumber").value.trim();
-  const pin = $("regPin").value;
-  const confirmPin = $("confirmPin").value;
-
-  if (pin !== confirmPin) {
-    showMessage("registerStatus","The two PIN entries do not match.");
-    return;
-  }
-
-  if (!/^[0-9]{4}$/.test(pin)) {
-    showMessage("registerStatus","Your PIN must contain exactly four digits.");
-    return;
-  }
-
-  if (!fullName || !phone || !idNumber) {
-    showMessage("registerStatus","Complete all registration fields.");
-    return;
-  }
-
-  setBusy("registerButton",true,"REGISTERING...");
-
-  try {
-    const result = await apiRequest("/api/register","POST",{
-      fullName,
-      phone,
-      idType,
-      idNumber,
-      pin
-    });
-
-    $("registerForm").reset();
-
-    const registeredPhone =
-      result.member && result.member.phone
-        ? result.member.phone
-        : phone;
-
-    $("loginPhone").value = registeredPhone;
-
-    showMessage(
-      "registerStatus",
-      result.message || "Registration successful. Your cloud account has been created. Please log in.",
-      true
-    );
-
-    setTimeout(() => showPanel("loginPanel"),1200);
-
-  } catch (error) {
-    showMessage("registerStatus",error.message);
-  } finally {
-    setBusy("registerButton",false,"REGISTER MEMBER");
-  }
-});
-
-$("loginForm").addEventListener("submit",async function(event) {
-  event.preventDefault();
-
-  const phone = $("loginPhone").value.trim();
-  const pin = $("loginPin").value;
-
-  if (!phone || !/^[0-9]{4}$/.test(pin)) {
-    showMessage("loginStatus","Enter your phone number and valid four-digit PIN.");
-    return;
-  }
-
-  setBusy("loginButton",true,"SIGNING IN...");
-
-  try {
-    const result = await apiRequest("/api/login","POST",{
-      phone,
-      pin
-    });
-
-    if (!result.token || !result.member) {
-      throw new Error("Login response is missing the session token or member details.");
-    }
-
-    const expiry = result.expiresAt
-      ? new Date(result.expiresAt).getTime()
-      : Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000;
-
-    if (!Number.isFinite(expiry) || expiry <= Date.now()) {
-      throw new Error("The Worker returned an invalid or expired session.");
-    }
-
-    const session = {
-      token:result.token,
-      expiresAt:expiry,
-      member:result.member
-    };
-
-    localStorage.setItem(API_KEY,JSON.stringify(session));
-
-    $("loginPin").value = "";
-    openMemberAccount(session);
-
-  } catch (error) {
-    showMessage("loginStatus",error.message);
-  } finally {
-    setBusy("loginButton",false,"SECURE LOGIN");
-  }
-});
-
-function openMemberAccount(session) {
-  currentMember = session.member;
-
-  const member = currentMember;
-
-  $("memberName").textContent =
-    member.fullName || member.full_name || "Member";
-
-  $("memberPhone").textContent =
-    member.phone || "";
-
-  $("memberAccountStatus").textContent =
-    member.status || "Connected";
-
-  $("detailName").textContent =
-    member.fullName || member.full_name || "Not provided";
-
-  $("detailPhone").textContent =
-    member.phone || "Not provided";
-
-  $("detailId").textContent =
-    member.id || "Not provided";
-
-  $("detailIdType").textContent =
-    member.idType || member.id_type || "Not provided";
-
-  $("sessionExpiry").textContent =
-    "Session expires: " + new Date(session.expiresAt).toLocaleString();
-
-  showPanel("memberPanel");
-}
-
-function restoreSession() {
-  let session;
-
-  try {
-    session = JSON.parse(localStorage.getItem(API_KEY) || "null");
-  } catch (error) {
-    session = null;
-  }
-
-  if (
-    session &&
-    session.token &&
-    session.member &&
-    Number.isFinite(session.expiresAt) &&
-    session.expiresAt > Date.now()
-  ) {
-    openMemberAccount(session);
-    return;
-  }
-
-  localStorage.removeItem(API_KEY);
-  showPanel("welcomePanel");
-}
-
 function logout() {
-  localStorage.removeItem(API_KEY);
-  currentMember = null;
-  $("loginPin").value = "";
-
-  showPanel("welcomePanel");
+  sessionToken = "";
+  currentUser = null;
+  currentRole = "";
+  sessionStorage.removeItem("wakaunduApiToken");
+  document.getElementById("memberDashboard").classList.add("hidden");
+  document.getElementById("staffDashboard").classList.add("hidden");
+  document.getElementById("homeScreen").classList.remove("hidden");
+  document.getElementById("loggedDisplay").textContent = "Welcome";
+  message("You have logged out.",true);
 }
-
-window.addEventListener("DOMContentLoaded",function() {
-  const savedWorker = localStorage.getItem(WORKER_KEY);
-
-  if (savedWorker) {
-    $("workerUrl").value = savedWorker;
+    async function loadWallet() {
+  try {
+    const result = await api("/api/wallet");
+    const wallet = result.wallet || result;
+    document.getElementById("availableBalance").textContent =
+      money(wallet.available_balance);
+    document.getElementById("savingsBalance").textContent =
+      money(wallet.savings_balance);
+    document.getElementById("lockedBalance").textContent =
+      money(wallet.locked_balance);
+  } catch (error) {
+    message("Wallet: " + error.message);
   }
-
-  restoreSession();
+}
+async function sendMoney() {
+  try {
+    const recipientPhone = document.getElementById("transferPhone").value.trim();
+    const amount = Number(document.getElementById("transferAmount").value);
+    const pin = document.getElementById("transferPin").value;
+    const result = await api("/api/transactions", {
+      method:"POST",
+      body:JSON.stringify({
+        transactionType:"TRANSFER",
+        recipientPhone,amount,pin
+      })
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadWallet();
+  } catch (error) { modalMessage(error.message); }
+}
+async function requestDeposit() {
+  try {
+    const amount = Number(document.getElementById("depositAmount").value);
+    const channel = document.getElementById("depositChannel").value;
+    const pin = document.getElementById("depositPin").value;
+    const result = await api("/api/deposits/request", {
+      method:"POST",body:JSON.stringify({amount,channel,pin})
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadTransactions();
+  } catch (error) { modalMessage(error.message); }
+}
+async function requestService(type, amountId, pinId, destinationId) {
+  try {
+    const amount = Number(document.getElementById(amountId).value);
+    const pin = document.getElementById(pinId).value;
+    const destination = document.getElementById(destinationId).value.trim();
+    const result = await api("/api/transactions", {
+      method:"POST",
+      body:JSON.stringify({
+        transactionType:type,amount,pin,destination
+      })
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadTransactions();
+  } catch (error) { modalMessage(error.message); }
+}
+async function submitGlobalTransfer() {
+  try {
+    const name = document.getElementById("globalName").value.trim();
+    const country = document.getElementById("globalCountry").value.trim();
+    const destination = document.getElementById("globalDestination").value.trim();
+    const amount = Number(document.getElementById("globalAmount").value);
+    const pin = document.getElementById("globalPin").value;
+    if (!name || !country || !destination) {
+      throw new Error("Enter recipient name, country and bank or wallet details.");
+    }
+    const result = await api("/api/transactions", {
+      method:"POST",
+      body:JSON.stringify({
+        transactionType:"GLOBAL TRANSFER REQUEST",
+        amount,pin,source:"WakaunduPay Global",
+        destination:name + " | " + country + " | " + destination
+      })
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadTransactions();
+  } catch (error) { modalMessage(error.message); }
+}
+async function contributeChama() {
+  try {
+    const chamaId = document.getElementById("chamaId").value.trim();
+    const amount = Number(document.getElementById("chamaAmount").value);
+    const pin = document.getElementById("chamaPin").value;
+    const result = await api("/api/chama/contributions", {
+      method:"POST",
+      body:JSON.stringify({chamaId,amount,pin})
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadWallet();
+  } catch (error) { modalMessage(error.message); }
+}
+async function requestAirtime() {
+  try {
+    const phone = document.getElementById("airtimePhone").value.trim();
+    const network = document.getElementById("airtimeNetwork").value;
+    const amount = Number(document.getElementById("airtimeAmount").value);
+    const pin = document.getElementById("airtimePin").value;
+    const result = await api("/api/transactions", {
+      method:"POST",
+      body:JSON.stringify({
+        transactionType:"AIRTIME REQUEST",
+        amount,pin,source:"WakaunduPay Wallet",
+        destination:network + " " + phone
+      })
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadTransactions();
+  } catch (error) { modalMessage(error.message); }
+}
+async function requestGoods() {
+  try {
+    const merchant = document.getElementById("goodsMerchant").value.trim();
+    const reference = document.getElementById("goodsReference").value.trim();
+    const amount = Number(document.getElementById("goodsAmount").value);
+    const pin = document.getElementById("goodsPin").value;
+    if (!merchant) throw new Error("Enter the merchant or Till / Paybill.");
+    const result = await api("/api/transactions", {
+      method:"POST",
+      body:JSON.stringify({
+        transactionType:"GOODS PAYMENT REQUEST",
+        amount,pin,source:"WakaunduPay Wallet",
+        destination:merchant + " " + reference
+      })
+    });
+    modalMessage(result.message + " Reference: " + (result.reference || ""),true);
+    await loadTransactions();
+  } catch (error) { modalMessage(error.message); }
+}
+async function loadTransactions() {
+  try {
+    const result = await api("/api/transactions");
+    const records = result.transactions || [];
+    openModal("Transaction History",
+      `<p class="notice">Recorded transactions: ${records.length}</p>` +
+      (records.length ? records.map(t => `
+        <div class="item">
+          <b>${esc(t.transaction_type || "Transaction")}</b><br>
+          Amount: ${money(t.amount)}<br>
+          Status: ${esc(t.status || "UNKNOWN")}<br>
+          From: ${esc(t.sender_name || t.sender_phone || "—")}<br>
+          To: ${esc(t.recipient_name || t.destination || "—")}<br>
+          Reference: ${esc(t.reference || "—")}<br>
+          Date: ${esc(t.created_at || "—")}
+        </div>`).join("") :
+        `<div class="status">No transactions have been recorded yet.</div>`)
+    );
+  } catch (error) {
+    openModal("Transaction History",
+      `<div class="status bad">${esc(error.message)}</div>`);
+  }
+}
+async function loadMonitoring() {
+  try {
+    const endpoint = currentRole === "md"
+      ? "/api/md/monitoring"
+      : "/api/ceo/monitoring";
+    const result = await api(endpoint);
+    const m = result.monitoring || {};
+    document.getElementById("countMembers").textContent =
+      m.members ?? 0;
+    document.getElementById("countTransactions").textContent =
+      m.transactions ?? 0;
+    document.getElementById("countChamas").textContent =
+      m.chamas ?? 0;
+    document.getElementById("countContributions").textContent =
+      m.chamaContributions ?? 0;
+    const recent = m.recentTransactions || [];
+    const html = recent.length ? recent.map(t => `
+      <div class="item">
+        <b>${esc(t.transaction_type || "Transaction")}</b><br>
+        ${money(t.amount)} • ${esc(t.status || "UNKNOWN")}<br>
+        Sender: ${esc(t.sender_name || t.sender_phone || "—")}<br>
+        Recipient: ${esc(t.recipient_name || t.destination || "—")}<br>
+        Ref: ${esc(t.reference || "—")}<br>
+        ${esc(t.created_at || "")}
+      </div>`).join("") :
+      `<div class="status">No transaction records yet.</div>`;
+    openModal("Management Transaction Oversight",
+      `<div class="grid">
+        <div class="metric"><small>Members</small><strong>${m.members ?? 0}</strong></div>
+        <div class="metric"><small>Transactions</small><strong>${m.transactions ?? 0}</strong></div>
+        <div class="metric"><small>Chamas</small><strong>${m.chamas ?? 0}</strong></div>
+        <div class="metric"><small>Contributions</small><strong>${m.chamaContributions ?? 0}</strong></div>
+      </div>
+      <h3 style="margin-top:16px">Recent Transaction Records</h3>${html}`
+    );
+  } catch (error) {
+    message("Monitoring: " + error.message);
+  }
+}
+async function restoreSession() {
+  if (!sessionToken) return;
+  try {
+    const result = await api("/api/me");
+    currentUser = result.user || result.member || result.staff;
+    currentRole = String(currentUser.role || "").toLowerCase();
+    if (!currentUser || !currentRole) throw new Error("Session unavailable.");
+    showDashboard();
+    if (currentRole === "member") await loadWallet();
+    else await loadMonitoring();
+  } catch {
+    sessionToken = "";
+    sessionStorage.removeItem("wakaunduApiToken");
+  }
+}
+document.getElementById("appModal").addEventListener("click", event => {
+  if (event.target.id === "appModal") closeModal();
 });
+restoreSession();
 </script>
-
 </body>
 </html>
