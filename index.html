@@ -2,589 +2,397 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#071b2e">
-<meta name="description" content="Wakaûndū Pay Network Africa - Digital payments, savings and international financial services.">
-
-<link rel="manifest" href="manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="WakaunduPay">
-
 <title>Wakaûndū Pay Network Africa</title>
-
-<link rel="stylesheet" href="style.css">
+<style>
+:root{
+  --navy:#071b2e;
+  --blue:#123f69;
+  --gold:#d6ad45;
+  --gold2:#f3c64e;
+  --white:#fff;
+  --muted:#aebdca;
+  --panel:#102b43;
+  --line:#29465f;
+  --red:#ff7777;
+  --green:#65d6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(145deg,#061522,#0b2d4b);
+  color:var(--white);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  padding:17px 15px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+  background:#071b2e;
+}
+.brand{
+  color:var(--gold2);
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+.global{
+  color:#fff;
+  font-size:10px;
+  letter-spacing:5px;
+  margin-top:3px;
+}
+.tagline{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:9px;
+}
+main{
+  width:min(100%,520px);
+  margin:auto;
+  padding:17px 13px 35px;
+}
+.panel{
+  background:linear-gradient(145deg,#123653,#0d263d);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:17px;
+  margin:13px 0;
+  box-shadow:0 8px 25px #0003;
+}
+h2{
+  color:var(--gold2);
+  font-size:18px;
+  margin:0 0 13px;
+}
+h3{
+  color:var(--gold);
+  font-size:14px;
+  margin:0 0 8px;
+}
+p{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.5;
+}
+label{
+  display:block;
+  color:#dce7ef;
+  font-size:12px;
+  margin:12px 0 6px;
+}
+input,select{
+  width:100%;
+  min-height:43px;
+  padding:11px;
+  border-radius:9px;
+  border:1px solid #45627a;
+  background:#071b2e;
+  color:white;
+  font-size:14px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:var(--gold);
+}
+button{
+  width:100%;
+  min-height:43px;
+  border:0;
+  border-radius:9px;
+  padding:11px;
+  margin-top:11px;
+  background:linear-gradient(100deg,#bd8d2b,#f3c64e);
+  color:#071b2e;
+  font-size:13px;
+  font-weight:800;
+  cursor:pointer;
+}
+button.secondary{
+  background:#173e5e;
+  color:white;
+  border:1px solid #45627a;
+}
+button.danger{
+  background:#652f38;
+  color:white;
+  border:1px solid #a84b59;
+}
+button:disabled{
+  opacity:.55;
+  cursor:wait;
+}
+.switch{
+  color:var(--gold2);
+  text-align:center;
+  font-size:13px;
+  padding:14px 5px 3px;
+  cursor:pointer;
+}
+.status{
+  display:none;
+  padding:11px;
+  margin-top:12px;
+  border-radius:8px;
+  font-size:12px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.status.good{
+  display:block;
+  color:#a8f2ce;
+  background:#123e34;
+  border:1px solid #286d56;
+}
+.status.bad{
+  display:block;
+  color:#ffd0d0;
+  background:#4a222b;
+  border:1px solid #853b49;
+}
+.small{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.5;
+}
+.hidden{display:none!important}
+.profile{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+.profile strong{
+  color:var(--gold2);
+  font-size:15px;
+}
+.pill{
+  color:#a8f2ce;
+  border:1px solid #286d56;
+  background:#123e34;
+  border-radius:20px;
+  padding:5px 9px;
+  font-size:10px;
+}
+.stat{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin-top:10px;
+  background:#071b2e;
+}
+.stat span{
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+}
+.stat strong{
+  display:block;
+  color:var(--gold2);
+  font-size:17px;
+  margin-top:6px;
+}
+footer{
+  text-align:center;
+  color:#8299aa;
+  font-size:10px;
+  padding:20px 8px;
+}
+</style>
 </head>
 <body>
-<header class="top-header">
-  <div id="identityHeaderContent">
-    <div id="loggedInDisplay" style="display:none;"></div>
+
+<header>
+  <div class="brand">WAKAÛNDŪ PAY</div>
+  <div class="global">GLOBAL</div>
+  <div class="tagline">
+    Connect • Pay • Save • Grow Worldwide
   </div>
 </header>
+
 <main>
-<!-- PUBLIC ACCESS PORTAL -->
-<section id="publicPortal" style="text-align:center;padding:20px 10px;">
-  <h2 style="color:#d6ad45;">SECURE PLATFORM ACCESS</h2>
-  <p>Welcome to WakaunduPay Global</p>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
-    <button class="register-btn" data-open="admin-login">
-      🛡️ ADMIN LOGIN
+  <section class="panel">
+    <h3>NETWORK CONNECTION</h3>
+    <label for="workerUrl">Cloudflare Worker URL</label>
+    <input id="workerUrl"
+      type="url"
+      placeholder="https://your-worker.your-subdomain.workers.dev">
+    <button class="secondary" id="healthButton"
+      type="button" onclick="checkConnection()">
+      CHECK CLOUD CONNECTION
     </button>
+    <div id="connectionStatus" class="status"></div>
+    <p class="small">
+      Enter the deployed Worker address once. This page saves it
+      on this device for future visits.
+    </p>
+  </section>
 
-    <button class="register-btn" data-open="md-login">
-      🏢 MANAGING DIRECTOR LOGIN
+  <section id="welcomePanel" class="panel">
+    <h2>Welcome to Wakaundū Pay</h2>
+    <p>
+      One network. One member account. Access your account
+      from different phones using your registered phone number
+      and PIN.
+    </p>
+    <button type="button" onclick="showPanel('loginPanel')">
+      MEMBER LOGIN
     </button>
-
-    <button class="register-btn" data-open="member-login">
-      👤 MEMBER LOGIN/MEMBER REGISTRATION
+    <button class="secondary" type="button"
+      onclick="showPanel('registerPanel')">
+      CREATE MEMBER ACCOUNT
     </button>
-  </div>
-</section>
+  </section>
 
-<!-- MEMBER DASHBOARD CONTENT -->
-<section id="memberDashboardContent" style="display:none;">
+  <section id="registerPanel" class="panel hidden">
+    <h2>Member Registration</h2>
+    <p>Register your account with the secure cloud network.</p>
 
-  <!-- TWO BALANCE CARDS -->
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;">
+    <form id="registerForm">
+      <label for="fullName">Full name</label>
+      <input id="fullName" name="fullName"
+        autocomplete="name" required maxlength="100">
 
-    <div class="balance">
-      <small>ACCOUNT BALANCE</small>
-      <h3 id="accountBalance">KSh 0.00</h3>
+      <label for="regPhone">Phone number</label>
+      <input id="regPhone" name="phone"
+        type="tel" autocomplete="tel"
+        placeholder="e.g. 07XXXXXXXX" required>
+
+      <label for="idType">Identification type</label>
+      <select id="idType" name="idType" required>
+        <option value="National ID">National ID</option>
+        <option value="Passport">Passport</option>
+      </select>
+
+      <label for="idNumber">ID or passport number</label>
+      <input id="idNumber" name="idNumber"
+        required maxlength="60">
+
+      <label for="regPin">Create 4-digit PIN</label>
+      <input id="regPin" name="pin"
+        type="password" inputmode="numeric"
+        pattern="[0-9]{4}" minlength="4" maxlength="4"
+        autocomplete="new-password" required>
+
+      <label for="confirmPin">Confirm PIN</label>
+      <input id="confirmPin"
+        type="password" inputmode="numeric"
+        pattern="[0-9]{4}" minlength="4" maxlength="4"
+        autocomplete="new-password" required>
+
+      <button id="registerButton" type="submit">
+        REGISTER MEMBER
+      </button>
+    </form>
+
+    <div id="registerStatus" class="status"></div>
+    <div class="switch" onclick="showPanel('loginPanel')">
+      Already registered? Sign in
     </div>
-
-    <div class="balance">
-      <small>LOCKED SAVINGS</small>
-      <h3 id="savingsBalance">KSh 0.00</h3>
+    <div class="switch" onclick="showPanel('welcomePanel')">
+      Back
     </div>
+  </section>
 
-  </div>
+  <section id="loginPanel" class="panel hidden">
+    <h2>Member Login</h2>
+    <p>Use the phone number and PIN registered with the network.</p>
 
-  <button type="button" class="action" id="resetMemberPIN">
-    🔐 Recover / Reset PIN
-  </button>
+    <form id="loginForm">
+      <label for="loginPhone">Phone number</label>
+      <input id="loginPhone" name="phone"
+        type="tel" autocomplete="username" required>
 
-  <h3>Welcome to Wakaûndū Pay</h3>
-  <p>Choose a service below.</p>
+      <label for="loginPin">4-digit PIN</label>
+      <input id="loginPin" name="pin"
+        type="password" inputmode="numeric"
+        pattern="[0-9]{4}" minlength="4" maxlength="4"
+        autocomplete="current-password" required>
 
-  <div class="grid">
-    <button class="action" data-open="international-banking">🏦 Banking & Financial Growth</button>
-    <button class="action" data-open="chama">👥 Chama Groups</button>
-    <button class="action" data-open="send">💸 Send / Receive Money</button>
-    <button class="action" data-open="airtime">📱 Buy Airtime</button>
-    <button class="action" data-open="bills">🧾 Pay Bills</button>
-    <button class="action" data-open="goods">🛍️ Buy Goods</button>
-    <button class="action" data-open="history">📋 Transactions</button>
-    <button class="action" data-open="customer-care">☎️ Customer Care</button>
-  </div>
+      <button id="loginButton" type="submit">
+        SECURE LOGIN
+      </button>
+    </form>
 
-  <p id="message" aria-live="polite"></p>
-
-</section>
-<!-- END MEMBER DASHBOARD CONTENT -->
-
-<!-- ADMIN LOGIN -->
-<section id="admin-login" class="panel">
-  <h2>🛡️ WakaunduPay Admin Login</h2>
-
-  <form id="adminLoginForm">
-    <label>Administrator Username</label>
-    <input id="adminUsername" required autocomplete="username" placeholder="Enter admin username">
-
-    <label>Administrator Password</label>
-    <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Enter admin password">
-
-    <button class="action" type="submit">Admin Login</button>
-  </form>
-
-  <p id="adminLoginMessage" class="result"></p>
-  <button class="back" data-home>Back to Home</button>
-</section>
-
-<!-- MANAGING DIRECTOR LOGIN -->
-<section id="md-login" class="panel">
-  <h2>🏢 WakaunduPay Managing Director Login</h2>
-
-  <form id="mdLoginForm">
-    <label>Managing Director Username</label>
-    <input id="mdUsername" required autocomplete="username" placeholder="Enter MD username">
-
-    <label>Managing Director Password</label>
-    <input id="mdPassword" type="password" required autocomplete="current-password" placeholder="Enter MD password">
-
-    <button class="action" type="submit">Managing Director Login</button>
-  </form>
-
-  <p id="mdLoginMessage" class="result"></p>
-  <button class="back" data-home>Back to Home</button>
-</section>
-
-<!-- CEO ADMIN DASHBOARD -->
-<section id="ceo-dashboard" class="panel">
-  <h2 style="color:#d6ad45;text-align:center;margin:4px 0 8px;">
-    🛡️ CEO ADMIN DASHBOARD
-  </h2>
-<div id="ceoIdentityCard"
-     style="display:flex;align-items:center;gap:12px;
-     background:linear-gradient(135deg,#123f69,#071b2e);
-     border:1px solid #d6ad45;border-radius:12px;
-     padding:10px;margin:5px 0 10px;">
-
-    <div style="text-align:center;flex:0 0 92px;">
-      <img id="ceoProfilePhoto"
-           alt="CEO profile photo"
-           src=""
-           style="width:76px;height:76px;border-radius:50%;
-           object-fit:cover;border:2px solid #d6ad45;
-           background:#123f69;display:block;margin:auto;">
-      <label for="ceoPhotoUpload"
-             style="display:block;margin-top:6px;color:#d6ad45;
-             font-size:11px;font-weight:bold;cursor:pointer;">
-        📷 CHANGE PHOTO
-      </label>
-      <input id="ceoPhotoUpload" type="file" accept="image/*"
-             style="display:none;">
+    <div id="loginStatus" class="status"></div>
+    <div class="switch" onclick="showPanel('registerPanel')">
+      New member? Register
     </div>
+    <div class="switch" onclick="showPanel('welcomePanel')">
+      Back
+    </div>
+  </section>
 
-    <div style="flex:1;min-width:0;">
-      <h3 style="color:#d6ad45;margin:2px 0 5px;">
-        CHIEF EXECUTIVE OFFICER
-      </h3>
-      <div id="ceoLoggedInDisplay"
-           style="font-size:12px;font-weight:bold;margin:4px 0;">
-        Not logged in
+  <section id="memberPanel" class="panel hidden">
+    <div class="profile">
+      <div>
+        <h2 style="margin-bottom:5px">Member Account</h2>
+        <strong id="memberName">Member</strong>
+        <div class="small" id="memberPhone"></div>
       </div>
-      <p style="font-size:11px;margin:4px 0;">
-        Role: CEO / ADMIN
+      <span class="pill">SIGNED IN</span>
+    </div>
+
+    <div class="stat">
+      <span>Account status</span>
+      <strong id="memberAccountStatus">Connected</strong>
+    </div>
+
+    <div class="stat">
+      <span>Cloud wallet</span>
+      <strong id="walletStatus">Provisioned by registration</strong>
+      <p class="small">
+        Live balances are not displayed until a wallet-balance
+        endpoint is available in the Worker.
       </p>
-      <p id="ceoMemberCount"
-         style="font-size:12px;color:#d6ad45;font-weight:bold;margin:5px 0;">
-        Registered Members: 0
-      </p>
-    </div>
-  </div>
-
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-       gap:8px;width:100%;margin:8px 0 10px;">
-
-    <div style="min-width:0;background:#071b2e;border:1px solid #d6ad45;
-         border-radius:11px;padding:9px 5px;text-align:center;">
-      <p style="font-size:11px;font-weight:bold;color:#d6ad45;margin:2px 0 5px;">
-        CEO AVAILABLE BALANCE
-      </p>
-      <h2 id="ceoAvailableBalance"
-          style="font-size:17px;margin:3px 0;overflow-wrap:anywhere;">
-        KSh 0.00
-      </h2>
     </div>
 
-    <div style="min-width:0;background:#071b2e;border:1px solid #d6ad45;
-         border-radius:11px;padding:9px 5px;text-align:center;">
-      <p style="font-size:11px;font-weight:bold;color:#d6ad45;margin:2px 0 5px;">
-        CEO PERSONAL SAVINGS
-      </p>
-      <h2 id="ceoSavingsBalance"
-          style="font-size:17px;margin:3px 0;overflow-wrap:anywhere;">
-        KSh 0.00
-      </h2>
-    </div>
-  </div>
-
-  <p style="font-size:10px;text-align:center;margin:0 0 8px;color:#d6ad45;">
-    Separate CEO demo wallet
-  </p>
-
-  <button type="button" class="action"
-          data-open="ceo-management"
-          style="width:100%;min-height:50px;font-size:14px;font-weight:bold;
-          border:1px solid #d6ad45;border-radius:11px;">
-    ⚙️ CENTRAL MANAGEMENT
-  </button>
-
-  <button class="back" data-home style="width:100%;margin-top:9px;">
-    ← Back to Home
-  </button>
-</section>
-
-
-<!-- WAKAUṄDŪPAY CENTRAL MANAGEMENT -->
-<section id="ceo-management" class="panel">
-  <h2 style="color:#d6ad45;">⚙️ CENTRAL MANAGEMENT</h2>
-  <p>WakaunduPay Global — Unified Platform Administration</p>
-
-  <div class="grid">
-    <button type="button" class="action"
-      data-open="management-members">
-      👥 Members & Chama Management
-    </button>
-
-    <button type="button" class="action"
-      data-open="management-finance">
-      🏦 Finance & Operations
-    </button>
-
-    <button type="button" class="action"
-      data-open="management-admin">
-      🛡️ Administration & Oversight
-    </button>
-  </div>
-
-  <button type="button" data-open="ceo-dashboard" class="back">
-    ← Back to CEO Dashboard
-  </button>
-</section>
-
-<!-- MANAGEMENT SECTION 1: MEMBERS AND CHAMA -->
-<section id="management-members" class="panel">
-  <h2 style="color:#d6ad45;">👥 MEMBERS & CHAMA MANAGEMENT</h2>
-  <p>Manage member accounts, Chama groups and member security.</p>
-
-  <div class="grid">
-    <button type="button" class="action"
-      data-open="ceo-member-controls">
-      👤 Member Accounts
-    </button>
-
-    <button type="button" class="action"
-      data-open="ceo-chama-controls">
-      👥 Chama Management
-    </button>
-
-    <button type="button" class="action"
-      data-open="ceo-pin-controls">
-      🔐 PIN Reset Approvals
-    </button>
-  </div>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-<!-- MANAGEMENT SECTION 2: FINANCE AND OPERATIONS -->
-<section id="management-finance" class="panel">
-  <h2 style="color:#d6ad45;">🏦 FINANCE & OPERATIONS</h2>
-  <p>Monitor financial activity and banking services.</p>
-
-  <div class="grid">
-    <button type="button" class="action"
-      data-open="history">
-      📋 Transaction Oversight
-    </button>
-
-    <button type="button" class="action"
-      data-open="international-banking">
-      🌍 Banking & Wallet Services
-    </button>
-  </div>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-
-<!-- MANAGEMENT SECTION 3: ADMINISTRATION AND OVERSIGHT -->
-<section id="management-admin" class="panel">
-  <h2 style="color:#d6ad45;">🛡️ ADMINISTRATION & OVERSIGHT</h2>
-  <p>Customer care, reports and platform oversight.</p>
-
-  <div class="grid">
-    <button type="button" class="action"
-      data-open="customer-care">
-      ☎️ Customer Care
-    </button>
-
-    <button type="button" class="action"
-      onclick="loadCentralAdminReports()">
-      📊 Refresh Reports
-    </button>
-
-    <button type="button" class="action"
-      onclick="exportCentralReport('transactions')">
-      📥 Export Transactions
-    </button>
-
-    <button type="button" class="action"
-      onclick="exportCentralReport('chama')">
-      📥 Export Chama Records
-    </button>
-
-    <button type="button" class="action"
-      onclick="exportCentralReport('callbacks')">
-      📥 Export Callback Records
-    </button>
-  </div>
-
-  <div class="service-card">
-    <h3>Platform Overview</h3>
-    <p>Registered Members: <strong id="centralCustomersCount">0</strong></p>
-    <p>Transactions: <strong id="centralTransactionsCount">0</strong></p>
-    <p>Chama Groups: <strong id="centralChamaCount">0</strong></p>
-    <p>Customer Care Requests: <strong id="centralCallbacksCount">0</strong></p>
-    <p id="centralReportStatus" class="result">
-      Reports have not yet been refreshed.
-    </p>
-  </div>
-
-  <div class="service-card">
-    <h3>Registered Members</h3>
-    <div id="centralCustomersTable">No records loaded.</div>
-  </div>
-
-  <div class="service-card">
-    <h3>Transaction Records</h3>
-    <div id="centralTransactionsTable">No records loaded.</div>
-  </div>
-
-  <div class="service-card">
-    <h3>Chama Records</h3>
-    <div id="centralChamaTable">No records loaded.</div>
-  </div>
-
-  <div class="service-card">
-    <h3>Customer Care Requests</h3>
-    <div id="centralCallbacksTable">No records loaded.</div>
-  </div>
-
-  <p style="font-size:12px;color:#d6ad45;">
-    DEMO REPORTING: These reports read records stored in this browser.
-    They are not yet shared across devices or a secure remote financial
-    administration system.
-  </p>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-
-<!-- CEO CHAMA MANAGEMENT -->
-<section id="ceo-chama-controls" class="panel">
-  <h2 style="color:#d6ad45;">👥 CHAMA MANAGEMENT</h2>
-
-  <div class="service-card">
-    <h4>Chama Group Controls</h4>
-
-    <label for="adminChamaSelect">Select registered Chama</label>
-    <select id="adminChamaSelect">
-      <option value="">Select a Chama</option>
-    </select>
-
-    <p id="adminChamaStatus">
-      Select a Chama to review its status.
-    </p>
-
-    <button type="button" id="deactivateChamaBtn" disabled>
-      🔒 Deactivate Chama
-    </button>
-
-    <button type="button" id="deleteChamaBtn" disabled>
-      🗑️ Delete Chama
-    </button>
-
-    <p style="font-size:12px;color:#b8b8b8;">
-      Chama closure and deletion require financial and membership checks.
-      Historical contributions and records must be preserved.
-    </p>
-  </div>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-
-<!-- CEO MEMBER ACCOUNT MANAGEMENT -->
-<section id="ceo-member-controls" class="panel">
-  <h2 style="color:#d6ad45;">👤 MEMBER ACCOUNT MANAGEMENT</h2>
-
-  <div class="service-card">
-    <label for="adminMemberSelect">Select registered member</label>
-
-    <select id="adminMemberSelect">
-      <option value="">Loading members...</option>
-    </select>
-
-    <p id="adminMemberStatus">
-      Select a member to view their account status.
-    </p>
-
-    <button type="button" id="deactivateMemberBtn">
-      🔒 Deactivate Member
-    </button>
-
-    <button type="button" id="deleteDeactivatedMemberBtn">
-      🗑️ Delete Deactivated Account
-    </button>
-
-    <p style="font-size:12px;color:#b8b8b8;">
-      Deletion is restricted to deactivated accounts that have no outstanding
-      balances or unresolved obligations. Financial and Chama history must be preserved.
-    </p>
-  </div>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-
-<!-- CEO PIN RESET MANAGEMENT -->
-<section id="ceo-pin-controls" class="panel">
-  <h2 style="color:#d6ad45;">🔐 PIN RESET APPROVALS</h2>
-
-  <div class="service-card">
-    <h4>Member Forgotten PIN Requests</h4>
-
-    <p>Review and approve or reject member PIN reset requests.</p>
-
-    <div id="ceoPINResetRequests">
-      No PIN reset requests loaded.
-    </div>
-  </div>
-
-  <button type="button" data-open="ceo-management" class="back">
-    ← Back to Management
-  </button>
-</section>
-
-<!-- MEMBER LOGIN -->
-<section id="member-login" class="panel">
-  <h2>👤 WakaunduPay Member Login</h2>
-
-  <form id="memberLoginForm">
-    <label>Registered Phone Number</label>
-    <input id="loginPhone" type="tel" required autocomplete="username" placeholder="Enter registered phone number">
-
-    <label>Member PIN</label>
-    <input id="loginPIN" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="current-password" placeholder="Enter 4-digit PIN">
-
-    <button class="action" type="submit">Member Login</button>
-  </form>
-
-  <p id="memberLoginMessage" class="result"></p>
-  <button type="button" class="action" data-open="forgot-pin">
-    🔐 Forgot Login PIN?
-  </button>
-  <p>
-    New to WakaunduPay?
-    <button type="button" class="action" data-open="register">Register Here</button>
-  </p>
-
-  <button type="button" class="back" data-home>Back to Home</button>
-</section>
-
-<!-- FORGOT LOGIN PIN -->
-<section id="forgot-pin" class="panel">
-  <h2>🔐 Recover WakaunduPay Login PIN</h2>
-
-  <p>Enter your registered phone number to request a PIN reset.</p>
-
-  <form id="forgotPINForm">
-    <label>Registered Phone Number</label>
-    <input id="forgotPINPhone" type="tel" required
-      placeholder="Enter your registered phone number">
-
-    <button type="submit" class="action">
-      Submit PIN Reset Request
-    </button>
-  </form>
-
-  <p id="forgotPINMessage" class="result"></p>
-
-  <div id="approvedPINResetForm" style="display:none;">
-    <h3>CEO Approved — Create New Login PIN</h3>
-
-    <label>New 4-digit PIN</label>
-    <input id="newLoginPIN" type="password"
-      inputmode="numeric" maxlength="4"
-      pattern="[0-9]{4}" autocomplete="new-password">
-
-    <label>Confirm New 4-digit PIN</label>
-    <input id="confirmNewLoginPIN" type="password"
-      inputmode="numeric" maxlength="4"
-      pattern="[0-9]{4}" autocomplete="new-password">
-
-    <button type="button" class="action" id="saveNewLoginPIN">
-      Save New Login PIN
-    </button>
-
-    <p id="newLoginPINMessage" class="result"></p>
-  </div>
-
-  <button type="button" class="back" data-open="member-login">
-    Back to Member Login
-  </button>
-</section>
-
-<!-- REGISTRATION -->
-<section id="register" class="panel">
-  <h2>Create Your Account</h2>
-
-  <form id="registrationForm">
-    <label>Full Name</label>
-    <input id="customerName" required placeholder="Enter full name">
-
-    <label>Profile Photo</label>
-
-    <div style="display:flex;align-items:center;gap:12px;margin:10px 0 16px;">
-      <img
-        id="registrationPhotoPreview"
-        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='70' height='70'%3E%3Ccircle cx='35' cy='35' r='35' fill='%23123f69'/%3E%3C/svg%3E"
-        alt="Profile preview"
-        style="width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #c69a36;">
-
-      <div style="flex:1;min-width:0;">
-        <input
-          id="customerPhoto"
-          type="file"
-          accept="image/*"
-          style="width:100%;max-width:100%;">
-        <small>Choose a photo. Maximum 3 MB.</small>
-      </div>
+    <div class="stat">
+      <span>Cloud session</span>
+      <strong>Active</strong>
+      <p class="small" id="sessionExpiry"></p>
     </div>
 
-    <label>Phone Number</label>
-    <input id="customerPhone" type="tel" required placeholder="Enter phone number, e.g. 0710320770">
+    <button class="secondary" type="button"
+      onclick="showPanel('accountDetailsPanel')">
+      MY ACCOUNT DETAILS
+    </button>
 
-    <label>Identity Document Type</label>
-<!-- TRANSACTION HISTORY -->
-<section id="history" class="panel">
-  <h2>📋 Transaction History</h2>
-  <div id="transactionList">No demo transactions yet.</div>
-  <button class="back" data-home>Back to Home</button>
-</section>
+    <button class="danger" type="button" onclick="logout()">
+      LOG OUT
+    </button>
+    <div id="memberStatus" class="status"></div>
+  </section>
 
-<!-- CUSTOMER CARE -->
-<section id="customer-care" class="panel">
-  <h2>☎️ Wakaûndū International Customer Care</h2>
-  <p>Global support for our customers.</p>
-
-  <button class="action" id="callSupport">Call Customer Care</button>
-  <p class="result" id="supportMessage"></p>
-
-  <hr>
-
-  <h3>Request a Callback</h3>
-  <form id="callbackForm">
-    <label>International phone number</label>
-    <input id="callbackPhone" type="tel" required placeholder="+254712345678">
-
-    <label>How can we help you?</label>
-    <textarea id="callbackReason" required placeholder="Describe your request"></textarea>
-
-    <button class="action" type="submit">Request Free Callback</button>
-  </form>
-
-  <p class="result" id="callbackMessage"></p>
-  <small>Callback requests are saved on this device only until an admin service is connected.</small>
-  <button class="back" data-home>Back to Home</button>
-</section>
-
-<footer>
-  <strong>Wakaûndū Pay Network Africa</strong><br>
-  Wakaûndū International<br>
-  Development demonstration — not connected to financial institutions.
-</footer>
+  <section id="accountDetailsPanel" class="panel hidden">
+    <h2>Account Details</h2>
+    <div class="stat">
+      <span>Member name</span>
+      <strong id="detailName"></strong>
+    </div>
+    <div class="stat">
+      <span>Phone</span>
+      <strong id="detailPhone"></strong>
+    </div>
+    <div class="stat">
+      <span>Member ID</span>
+      <strong id="detailId"></strong>
+    </div>
+    <div class="stat">
+      <span>Identification</span>
+      <strong id="detailIdType"></strong>
+    </div>
+    <button type="button" onclick="showPanel('memberPanel')">
+      BACK TO ACCOUNT
+    </button>
+  </section>
 
 </main>
 
-  <script src="app.js" defer></script>
-</body>
-</html>
+<footer>
+  Wakaûndū Pay Network Africa<br>
+  Your World, Our Priority.
+</footer>
