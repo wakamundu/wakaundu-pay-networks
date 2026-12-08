@@ -1,151 +1,583 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#071b35">
-  <title>WAKUNDU-PAY NETWORKS</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f6fa;
-      color: #17243a;
-    }
-    header {
-      background: #071b35;
-      color: white;
-      padding: 22px 7%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-    header h1 { color: #24d6b0; font-size: 22px; }
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin-left: 16px;
-      font-size: 14px;
-    }
-    .hero {
-      background: linear-gradient(135deg, #071b35, #104b68);
-      color: white;
-      text-align: center;
-      padding: 85px 20px;
-    }
-    .hero h2 { font-size: 38px; margin-bottom: 16px; }
-    .hero p { line-height: 1.7; margin-bottom: 25px; }
-    .btn {
-      display: inline-block;
-      background: #24d6b0;
-      color: #071b35;
-      padding: 13px 25px;
-      border-radius: 7px;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    .services {
-      padding: 55px 7%;
-      text-align: center;
-    }
-    .services h2 { margin-bottom: 28px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 18px;
-    }
-    .card {
-      background: white;
-      padding: 27px 18px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px #0000000d;
-    }
-    .card h3 { color: #087c75; margin-bottom: 10px; }
-    .card p { font-size: 14px; line-height: 1.6; }
-    .notice {
-      margin: 0 7% 45px;
-      padding: 18px;
-      background: #fff4d8;
-      border-radius: 9px;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-    footer {
-      background: #071b35;
-      color: white;
-      text-align: center;
-      padding: 25px;
-      font-size: 13px;
-    }
-    @media(max-width:600px) {
-      .hero h2 { font-size: 29px; }
-      nav a { margin-left: 8px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b46">
+<title>WAKUNDU-PAY NETWORKS</title>
+<style>
+:root {
+  --navy:#102b46;
+  --teal:#087f8c;
+  --light:#f2f6f8;
+  --white:#fff;
+  --muted:#708090;
+  --border:#e2e9ed;
+  --red:#c0392b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--light);
+  color:#172b3a;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+header {
+  background:var(--navy);
+  color:white;
+  padding:17px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.brand {font-weight:800;letter-spacing:.5px}
+.brand small {display:block;color:#a9d8dc;font-size:10px;margin-top:4px}
+main {max-width:600px;margin:auto;padding:16px 14px 95px}
+.card {
+  background:white;
+  padding:17px;
+  border-radius:15px;
+  margin-bottom:14px;
+  box-shadow:0 3px 12px #102b4610;
+}
+.balance {
+  background:linear-gradient(135deg,#102b46,#087f8c);
+  color:white;
+  border-radius:18px;
+  padding:22px;
+  margin-bottom:17px;
+}
+.balance p {color:#d2e7eb;font-size:13px}
+.balance h1 {font-size:30px;margin:9px 0}
+.muted {color:var(--muted);font-size:13px}
+h2 {font-size:19px;margin:8px 0 15px}
+h3 {font-size:15px;margin:0 0 12px}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.service {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  min-height:92px;
+  padding:12px 5px;
+  color:var(--navy);
+  font-size:12px;
+  font-weight:700;
+}
+.service span {display:block;font-size:25px;margin-bottom:8px}
+button.primary {
+  background:var(--teal);
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:13px 16px;
+  width:100%;
+  font-weight:700;
+}
+button.secondary {
+  background:#e6f2f3;
+  color:var(--teal);
+  border:0;
+  border-radius:10px;
+  padding:12px;
+  font-weight:700;
+}
+button.danger {
+  background:#fff0ee;
+  color:var(--red);
+  border:0;
+  border-radius:10px;
+  padding:12px;
+}
+input,select {
+  display:block;
+  width:100%;
+  border:1px solid #d7e0e5;
+  border-radius:9px;
+  padding:13px;
+  margin:7px 0 15px;
+  background:white;
+  outline-color:var(--teal);
+}
+label {font-size:13px;font-weight:700}
+.row {display:flex;gap:10px;align-items:center}
+.row > * {flex:1;min-width:0}
+nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:10;
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  border-top:1px solid var(--border);
+  padding:9px 3px max(9px,env(safe-area-inset-bottom));
+}
+nav button {
+  border:0;
+  background:white;
+  color:var(--muted);
+  font-size:10px;
+  padding:5px 3px;
+}
+nav button span {display:block;font-size:20px;margin-bottom:3px}
+nav button.active {color:var(--teal);font-weight:bold}
+.page {display:none}
+.page.active {display:block}
+.notice {
+  background:#fff7df;
+  border:1px solid #f2df9b;
+  padding:12px;
+  border-radius:10px;
+  color:#6c5614;
+  font-size:12px;
+  line-height:1.5;
+  margin-bottom:14px;
+}
+.item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  padding:13px 0;
+  gap:10px;
+  font-size:13px;
+}
+.item:last-child {border:0}
+.amount {font-weight:bold}
+.positive {color:#16824b}
+.negative {color:var(--red)}
+.hidden {display:none!important}
+.small {font-size:11px;color:var(--muted)}
+.link {color:var(--teal);font-weight:bold;border:0;background:none}
+#toast {
+  display:none;
+  position:fixed;
+  bottom:85px;
+  left:7%;
+  width:86%;
+  background:#172b3a;
+  color:white;
+  padding:13px;
+  border-radius:10px;
+  text-align:center;
+  z-index:20;
+  font-size:13px;
+}
+.auth {max-width:440px;margin:35px auto}
+.auth .brand {color:var(--navy);font-size:22px;margin-bottom:20px}
+</style>
 </head>
 <body>
 
 <header>
-  <h1>WAKUNDU-PAY NETWORKS</h1>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#services">Services</a>
-    <a href="#contact">Contact</a>
-  </nav>
+  <div class="brand">
+    WAKUNDU-PAY NETWORKS
+    <small>YOUR MONEY. YOUR NETWORK.</small>
+  </div>
+  <button class="secondary" onclick="showPage('profile')">👤 Account</button>
 </header>
 
-<section class="hero" id="home">
-  <h2>Welcome to WAKUNDU-PAY</h2>
-  <p>PAY • SEND • RECEIVE • SAVE</p>
-  <p>Your digital payment and financial services platform in Kenya.</p>
-  <a class="btn" href="#services">Explore Services</a>
+<main>
+
+<!-- LOGIN -->
+<section id="login" class="page active">
+ <div class="auth card">
+  <div class="brand">Welcome Back</div>
+  <p class="muted">Sign in to your WAKUNDU-PAY account.</p>
+  <form onsubmit="loginDemo(event)">
+   <label>Phone number</label>
+   <input id="loginPhone" type="tel" placeholder="+254712345678" required>
+   <label>Password</label>
+   <input id="loginPassword" type="password" placeholder="Enter password" required>
+   <button class="primary">Sign In</button>
+  </form>
+  <p class="muted">New customer?
+   <button class="link" onclick="showPage('register')">Create account</button>
+  </p>
+  <div class="notice">Demonstration interface: real authentication and OTP will be connected to the secure backend.</div>
+ </div>
 </section>
 
-<section class="services" id="services">
-  <h2>Our Services</h2>
-  <div class="grid">
-    <div class="card">
-      <h3>Mobile Money</h3>
-      <p>Convenient payment services through supported payment providers.</p>
-    </div>
-    <div class="card">
-      <h3>Send & Receive</h3>
-      <p>Transfer services subject to account verification and authorization.</p>
-    </div>
-    <div class="card">
-      <h3>Airtime</h3>
-      <p>Access supported airtime purchase services.</p>
-    </div>
-    <div class="card">
-      <h3>Pay Bills</h3>
-      <p>Convenient bill payment services.</p>
-    </div>
-    <div class="card">
-      <h3>Buy Goods</h3>
-      <p>Merchant payment services through supported providers.</p>
-    </div>
-    <div class="card">
-      <h3>Chama Management</h3>
-      <p>Organize group contributions and financial records.</p>
-    </div>
+<!-- REGISTRATION -->
+<section id="register" class="page">
+ <div class="card">
+  <h2>Create Customer Account</h2>
+  <form onsubmit="registerDemo(event)">
+   <label>Full name</label>
+   <input id="regName" required placeholder="Enter your full name">
+   <label>Phone number (include country code)</label>
+   <input id="regPhone" type="tel" required placeholder="+254712345678">
+   <label>Email address (optional)</label>
+   <input id="regEmail" type="email" placeholder="name@example.com">
+   <label>Create password</label>
+   <input id="regPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+   <label>Confirm password</label>
+   <input id="regConfirm" type="password" required placeholder="Confirm password">
+   <label>
+    <input type="checkbox" id="agree" required style="width:auto;display:inline">
+    I agree to the terms and privacy policy.
+   </label>
+   <br><br>
+   <button class="primary">Register</button>
+  </form>
+  <p class="muted">Already registered?
+   <button class="link" onclick="showPage('login')">Sign in</button>
+  </p>
+ </div>
+</section>
+
+<!-- HOME -->
+<section id="home" class="page">
+ <div class="balance">
+  <p>MY WALLET BALANCE · DEMO</p>
+  <h1 id="balance">KES 0.00</h1>
+  <small>Account: <span id="accountPhone">Not connected</span></small>
+ </div>
+
+ <div class="notice">
+  Demo mode: no real money is held, sent or received. Live financial services will be enabled after secure backend and payment-provider integration.
+ </div>
+
+ <h2>Quick Actions</h2>
+ <div class="grid">
+  <button class="service" onclick="showPage('deposit')"><span>➕</span>Deposit</button>
+  <button class="service" onclick="showPage('withdraw')"><span>🏧</span>Withdraw</button>
+  <button class="service" onclick="showPage('send')"><span>📤</span>Send Money</button>
+  <button class="service" onclick="showPage('receive')"><span>📥</span>Receive</button>
+  <button class="service" onclick="showPage('airtime')"><span>📱</span>Airtime</button>
+  <button class="service" onclick="showPage('history')"><span>📋</span>History</button>
+ </div>
+
+ <h2 style="margin-top:23px">More Services</h2>
+ <div class="grid">
+  <button class="service" onclick="showPage('goods')"><span>🛍️</span>Buy Goods</button>
+  <button class="service" onclick="showPage('paybill')"><span>🧾</span>PayBill</button>
+  <button class="service" onclick="showPage('chama')"><span>👥</span>Chamas</button>
+ </div>
+
+ <div class="card" style="margin-top:17px">
+  <h3>Recent Activity</h3>
+  <div id="recent"><p class="muted">No demonstration transactions yet.</p></div>
+ </div>
+</section>
+
+<!-- SEND MONEY -->
+<section id="send" class="page">
+ <div class="card">
+  <h2>Send Money</h2>
+  <p class="muted">Enter any valid recipient phone number, including international numbers.</p>
+  <form onsubmit="demoTransaction(event,'Send Money')">
+   <label>Recipient phone number</label>
+   <input id="sendPhone" type="tel" required placeholder="+254712345678">
+   <label>Recipient network</label>
+   <select id="sendNetwork">
+    <option value="Auto detect">Automatic detection / WAKUNDU-PAY</option>
+    <option>Safaricom M-PESA</option>
+    <option>Airtel Money</option>
+    <option>Other supported network</option>
+    <option>International number</option>
+   </select>
+   <label>Amount (KES)</label>
+   <input id="sendAmount" type="number" min="1" step="1" required placeholder="Enter amount">
+   <label>Description (optional)</label>
+   <input id="sendDescription" placeholder="Reason for payment">
+   <button class="primary">Review Send Request</button>
+  </form>
+  <div class="notice">External transfers require a supported payment provider. The interface does not send actual money.</div>
+ </div>
+</section>
+
+<!-- RECEIVE -->
+<section id="receive" class="page">
+ <div class="card">
+  <h2>Receive Money</h2>
+  <p class="muted">Choose how you want to receive funds.</p>
+  <label>Your receiving phone number</label>
+  <input id="receivePhone" type="tel" placeholder="Your registered number">
+  <label>Receiving network</label>
+  <select id="receiveNetwork">
+   <option>WAKUNDU-PAY</option>
+   <option>Safaricom M-PESA</option>
+   <option>Airtel Money</option>
+   <option>Other supported network</option>
+   <option>International transfer</option>
+  </select>
+  <button class="primary" onclick="receiveDemo()">Show Receiving Details</button>
+  <div id="receiveResult" class="hidden card" style="margin-top:15px">
+   <h3>Receiving Details</h3>
+   <p id="receiveDetails"></p>
+   <button class="secondary" onclick="copyReceiving()">Copy Phone Number</button>
   </div>
+  <div class="notice" style="margin-top:15px">Real incoming transfers will be enabled after payment-provider integration and verification.</div>
+ </div>
 </section>
 
-<div class="notice">
-  <strong>Important:</strong> This is an initial website interface.
-  Financial transactions, customer wallets and payment processing are
-  not yet active. Live services require secure backend integration,
-  provider approval and applicable regulatory authorization.
-</div>
+<!-- DEPOSIT -->
+<section id="deposit" class="page">
+ <div class="card">
+  <h2>Deposit Money</h2>
+  <form onsubmit="demoTransaction(event,'Deposit')">
+   <label>Amount (KES)</label>
+   <input id="depositAmount" type="number" min="1" required placeholder="Enter amount">
+   <label>Payment method</label>
+   <select><option>M-PESA</option><option>Airtel Money</option><option>Other supported method</option></select>
+   <label>Phone number</label>
+   <input type="tel" required placeholder="+254712345678">
+   <button class="primary">Request Deposit</button>
+  </form>
+  <div class="notice">A deposit request in this demo does not initiate an M-PESA payment.</div>
+ </div>
+</section>
 
-<footer id="contact">
-  <p>WAKUNDU-PAY NETWORKS</p>
-  <p>PAY • SEND • RECEIVE • SAVE</p>
-  <p>Kenya | Currency: KES</p>
-  <p>© 2026 WAKUNDU-PAY NETWORKS. All rights reserved.</p>
-</footer>
+<!-- WITHDRAW -->
+<section id="withdraw" class="page">
+ <div class="card">
+  <h2>Withdraw Money</h2>
+  <form onsubmit="demoTransaction(event,'Withdrawal')">
+   <label>Withdrawal phone number</label>
+   <input type="tel" required placeholder="+254712345678">
+   <label>Network</label>
+   <select><option>Safaricom M-PESA</option><option>Airtel Money</option><option>Other supported network</option></select>
+   <label>Amount (KES)</label>
+   <input id="withdrawAmount" type="number" min="1" required placeholder="Enter amount">
+   <button class="primary">Request Withdrawal</button>
+  </form>
+  <div class="notice">Real withdrawals require verified accounts, available funds and an approved payout provider.</div>
+ </div>
+</section>
 
+<!-- AIRTIME -->
+<section id="airtime" class="page">
+ <div class="card">
+  <h2>Buy Airtime</h2>
+  <form onsubmit="demoTransaction(event,'Airtime')">
+   <label>Phone number</label>
+   <input type="tel" required placeholder="+254712345678">
+   <label>Network</label>
+   <select><option>Safaricom</option><option>Airtel</option><option>Other supported network</option></select>
+   <label>Amount (KES)</label>
+   <input type="number" min="1" required placeholder="Enter amount">
+   <button class="primary">Continue</button>
+  </form>
+ </div>
+</section>
+
+<!-- BUY GOODS -->
+<section id="goods" class="page">
+ <div class="card">
+  <h2>Buy Goods</h2>
+  <form onsubmit="demoTransaction(event,'Buy Goods')">
+   <label>Business Till Number</label>
+   <input required placeholder="Enter Till Number">
+   <label>Amount (KES)</label>
+   <input type="number" min="1" required placeholder="Enter amount">
+   <button class="primary">Continue</button>
+  </form>
+ </div>
+</section>
+
+<!-- PAYBILL -->
+<section id="paybill" class="page">
+ <div class="card">
+  <h2>PayBill</h2>
+  <form onsubmit="demoTransaction(event,'PayBill')">
+   <label>Business PayBill Number</label>
+   <input required placeholder="Enter PayBill Number">
+   <label>Account Number</label>
+   <input required placeholder="Enter account number">
+   <label>Amount (KES)</label>
+   <input type="number" min="1" required placeholder="Enter amount">
+   <button class="primary">Continue</button>
+  </form>
+ </div>
+</section>
+
+<!-- CHAMA -->
+<section id="chama" class="page">
+ <div class="card">
+  <h2>Chama Management</h2>
+  <p class="muted">Manage group savings and contributions.</p>
+  <button class="primary" onclick="toast('Chama creation will be connected to the backend.')">Create a Chama</button>
+  <br><br>
+  <button class="secondary" style="width:100%" onclick="toast('Chama joining will be connected to the backend.')">Join a Chama</button>
+  <div class="item"><span>My Chamas</span><strong>0</strong></div>
+  <div class="item"><span>My Contributions</span><strong>KES 0.00</strong></div>
+ </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history" class="page">
+ <div class="card">
+  <h2>Transaction History</h2>
+  <p class="muted">Demonstration requests created on this device.</p>
+  <div id="historyList"><p class="muted">No transactions recorded.</p></div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile" class="page">
+ <div class="card">
+  <h2>My Profile</h2>
+  <div class="item"><span>Full name</span><strong id="profileName">Customer</strong></div>
+  <div class="item"><span>Phone</span><strong id="profilePhone">—</strong></div>
+  <div class="item"><span>KYC status</span><strong>Pending verification</strong></div>
+  <div class="item"><span>Account status</span><strong>Demo account</strong></div>
+  <br>
+  <button class="secondary" style="width:100%" onclick="toast('KYC verification will be connected to the secure backend.')">Complete KYC</button>
+  <br><br>
+  <button class="danger" style="width:100%" onclick="logout()">Sign Out</button>
+ </div>
+</section>
+
+</main>
+
+<nav id="bottomNav" class="hidden">
+ <button class="active" onclick="showPage('home',this)"><span>⌂</span>Home</button>
+ <button onclick="showPage('send',this)"><span>↗</span>Send</button>
+ <button onclick="showPage('receive',this)"><span>↙</span>Receive</button>
+ <button onclick="showPage('history',this)"><span>▤</span>History</button>
+ <button onclick="showPage('profile',this)"><span>☻</span>Profile</button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+let customer = null;
+let demoTransactions = [];
+let receivingNumber = '';
+
+function showPage(id,button) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById(id);
+  if(!page) return;
+  page.classList.add('active');
+  const nav=document.getElementById('bottomNav');
+  nav.classList.toggle('hidden',['login','register'].includes(id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  if(button) button.classList.add('active');
+  else {
+    const match=[...document.querySelectorAll('nav button')]
+      .find(b=>b.getAttribute('onclick')?.includes("'"+id+"'"));
+    if(match) match.classList.add('active');
+  }
+  window.scrollTo(0,0);
+}
+
+function toast(message) {
+  const box=document.getElementById('toast');
+  box.textContent=message;
+  box.style.display='block';
+  clearTimeout(window.toastTimer);
+  window.toastTimer=setTimeout(()=>box.style.display='none',3500);
+}
+
+function registerDemo(event) {
+  event.preventDefault();
+  const name=document.getElementById('regName').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const password=document.getElementById('regPassword').value;
+  const confirm=document.getElementById('regConfirm').value;
+  if(password!==confirm) return toast('Passwords do not match.');
+  if(password.length<8) return toast('Password must have at least 8 characters.');
+  customer={name,phone,email:document.getElementById('regEmail').value};
+  enterDemo();
+  toast('Demo profile created on this device. Backend registration is not active yet.');
+}
+
+function loginDemo(event) {
+  event.preventDefault();
+  const phone=document.getElementById('loginPhone').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  if(!phone || !password) return toast('Enter your phone and password.');
+  customer={name:'Demo Customer',phone};
+  enterDemo();
+  toast('Demo session opened. Secure login will be connected later.');
+}
+
+function enterDemo() {
+  document.getElementById('accountPhone').textContent=customer.phone;
+  document.getElementById('profilePhone').textContent=customer.phone;
+  document.getElementById('profileName').textContent=customer.name;
+  document.getElementById('receivePhone').value=customer.phone;
+  showPage('home');
+}
+
+function logout() {
+  customer=null;
+  showPage('login');
+  toast('You have signed out of the demo.');
+}
+
+function demoTransaction(event,type) {
+  event.preventDefault();
+  const form=event.target;
+  const amountInput=form.querySelector('input[type="number"]');
+  const amount=Number(amountInput?.value || 0);
+  if(!Number.isFinite(amount)||amount<=0) return toast('Enter a valid amount.');
+  const phone=form.querySelector('input[type="tel"]')?.value || '';
+  const reference='DEMO-'+Date.now().toString().slice(-9);
+  demoTransactions.unshift({
+    type,amount,phone,reference,
+    date:new Date().toLocaleString(),
+    status:'DEMO ONLY'
+  });
+  updateHistory();
+  form.reset();
+  toast('Demo request recorded. No money was moved. Reference: '+reference);
+}
+
+function updateHistory() {
+  const html=demoTransactions.map(t=>`
+    <div class="item">
+      <div>
+        <strong>${escapeHTML(t.type)}</strong>
+        <div class="small">${escapeHTML(t.date)}</div>
+        <div class="small">${escapeHTML(t.reference)} · ${escapeHTML(t.status)}</div>
+      </div>
+      <strong>KES ${t.amount.toLocaleString()}</strong>
+    </div>`).join('');
+  document.getElementById('historyList').innerHTML=html || '<p class="muted">No transactions recorded.</p>';
+  document.getElementById('recent').innerHTML=html.split('</div>').slice(0,3).join('</div>') || '<p class="muted">No demonstration transactions yet.</p>';
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function receiveDemo() {
+  const phone=document.getElementById('receivePhone').value.trim();
+  if(!phone) return toast('Enter your receiving phone number.');
+  receivingNumber=phone;
+  document.getElementById('receiveDetails').textContent=
+    'Receiving number: '+phone+
+    '. Network: '+document.getElementById('receiveNetwork').value+
+    '. Actual payment instructions will appear after backend integration.';
+  document.getElementById('receiveResult').classList.remove('hidden');
+}
+
+function copyReceiving() {
+  if(!receivingNumber) return;
+  if(navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(receivingNumber)
+      .then(()=>toast('Phone number copied.'))
+      .catch(()=>toast('Copy not available on this device.'));
+  } else {
+    toast('Your number is '+receivingNumber);
+  }
+}
+</script>
 </body>
-  </html>
+</html>
