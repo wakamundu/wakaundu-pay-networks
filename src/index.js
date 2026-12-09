@@ -567,6 +567,23 @@ async function route(request, env) {
     return response(result, request, env, result.error ? 400 : 201);
   }
 
+  if (auth.auth_status !== "ACTIVE" ||
+      auth.member_status !== "ACTIVE") {
+    return response({
+      error: "Your account is awaiting admin approval."
+    }, request, env, 403);
+  }
+
+  if (method === "POST" && path === "/api/transfers") {
+    const result = await transferMoney(request, auth, env);
+    return response(result, request, env, result.error ? 400 : 200);
+  }
+
+  if (method === "GET" && path === "/api/transactions") {
+    const result = await transactionHistory(auth, env, url);
+    return response(result, request, env);
+  }
+
   if (auth.role !== "ADMIN") {
     return response({ error: "Administrator access required." }, request, env, 403);
   }
