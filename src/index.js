@@ -1,4 +1,3 @@
-
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -465,6 +464,10 @@ async function approveMember(request, admin, env, memberId) {
   };
 }
 
+CREATE TABLE IF NOT EXISTS wp_transfer_guard (
+  ok INTEGER NOT NULL CHECK (ok = 1)
+);
+
 async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -601,3 +604,313 @@ export default {
     }
   }
 };
+
+async function transferMoney(request, user, env) {
+  const data = await body(request);
+  if (!data) return { error: "Invalid JSON" };
+
+  const amount = Number(data.amount_kes);
+  const recipientPhone = String(data.recipient_phone || "").trim();
+  const description = String(data.description || "Wallet transfer").trim();
+
+  if (!Number.isSafeInteger(amount) || amount < 1) {
+    return { error: "Amount must be a whole KES amount greater than zero." };
+  }
+
+  const maxTransfer = Number(env.MAX_TRANSFER_KES || 100000);
+  if (amount > maxTransfer) {
+    return { error: `Maximum transfer is KES ${maxTransfer}.` };
+  }
+
+  if (!/^2547\d{8}$/.test(recipientPhone)) {
+    return { error: "Recipient phone must use format 2547XXXXXXXX." };
+  }
+
+  if (recipientPhone === user.phone) {
+    return { error: "You cannot transfer money to yourself." };
+  }
+
+  const idempotencyKey =
+    request.headers.get("Idempotency-Key") || "";
+
+  if (!/^[A-Za-z0-9_-]{16,100}$/.test(idempotencyKey)) {
+    return {
+      error: "A unique Idempotency-Key of 16–100 characters is required."
+    };
+  }
+
+  const recipient = await env.DB.prepare(`
+    SELECT m.id, m.phone, m.full_name
+    FROM members m
+    JOIN auth_users a ON a.member_id = m.id
+    WHERE m.phone = ?
+      AND m.status = 'ACTIVE'
+      AND a.status = 'ACTIVE'
+    LIMIT 1
+  `).bind(recipientPhone).first();
+
+  if (!recipient) {
+    return { error: "Recipient not found or account is not active." };
+  }
+
+  const senderWallet = await env.DB.prepare(`
+    SELECT available_balance
+    FROM wallets
+    WHERE member_id = ?
+  `).bind(user.member_id).first();
+
+  if (!senderWallet) {
+    return { error: "Sender wallet not found." };
+  }
+
+  if (senderWallet.available_balance < amount) {
+    return { error: "Insufficient wallet balance." };
+  }
+
+  const scope = `TRANSFER:${user.member_id}`;
+  const requestHash = await sha256(
+    `${user.member_id}|${recipient.id}|${amount}|${description}`
+  );
+
+  const previous = await env.DB.prepare(`
+    SELECT request_hash, response_json, status
+    FROM wp_idempotency
+    WHERE scope = ? AND idempotency_key = ?
+  `).bind(scope, idempotencyKey).first();
+
+  if (previous) {
+    if (previous.request_hash !== requestHash) {
+      return {
+        error: "This idempotency key was already used for a different request."
+      };
+    }
+
+    if (previous.response_json) {
+      return JSON.parse(previous.response_json);
+    }
+
+    return {
+      error: "This transfer request is still being processed. Check history before retrying."
+    };
+  }
+
+  const transactionId = uid();
+  const reference = `WPN-${crypto.randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase()}`;
+  const debitEntryId = uid();
+  const creditEntryId = uid();
+  const idemId = uid();
+
+  const statements = [
+    env.DB.prepare(`
+      INSERT INTO wp_idempotency
+        (id, scope, idempotency_key, request_hash, status)
+      VALUES (?, ?, ?, ?, 'PROCESSING')
+    `).bind(idemId, scope, idempotencyKey, requestHash),
+
+    env.DB.prepare(`
+      INSERT INTO wp_transactions
+        (id, member_id, counterparty_member_id,
+         transaction_type, amount_kes, fee_kes,
+         status, reference, description, idempotency_key)
+      VALUES (?, ?, ?, 'TRANSFER', ?, 0,
+              'PENDING', ?, ?, ?)
+    `).bind(
+      transactionId,
+      user.member_id,
+      recipient.id,
+      amount,
+      reference,
+      description.slice(0, 200),
+      idempotencyKey
+    ),
+
+    env.DB.prepare(`
+      UPDATE wallets
+      SET available_balance = available_balance - ?
+      WHERE member_id = ?
+        AND available_balance >= ?
+        AND EXISTS (
+          SELECT 1 FROM members m
+          JOIN auth_users a ON a.member_id = m.id
+          WHERE m.id = ?
+            AND m.status = 'ACTIVE'
+            AND a.status = 'ACTIVE'
+        )
+    `).bind(amount, user.member_id, amount, user.member_id),
+
+    env.DB.prepare(`
+      INSERT INTO wp_transfer_guard (ok)
+      VALUES (CASE WHEN changes() = 1 THEN 1 ELSE 0 END)
+    `),
+
+    env.DB.prepare(`
+      INSERT INTO wp_ledger_entries
+        (id, transaction_id, member_id, entry_type,
+         delta_kes, balance_after_kes)
+      SELECT ?, ?, ?, 'TRANSFER_DEBIT', ?, available_balance
+      FROM wallets
+      WHERE member_id = ?
+    `).bind(
+      debitEntryId,
+      transactionId,
+      user.member_id,
+      -amount,
+      user.member_id
+    ),
+
+    env.DB.prepare(`
+      UPDATE wallets
+      SET available_balance = available_balance + ?
+      WHERE member_id = ?
+        AND EXISTS (
+          SELECT 1 FROM members m
+          JOIN auth_users a ON a.member_id = m.id
+          WHERE m.id = ?
+            AND m.status = 'ACTIVE'
+            AND a.status = 'ACTIVE'
+        )
+    `).bind(amount, recipient.id, recipient.id),
+
+    env.DB.prepare(`
+      INSERT INTO wp_transfer_guard (ok)
+      VALUES (CASE WHEN changes() = 1 THEN 1 ELSE 0 END)
+    `),
+
+    env.DB.prepare(`
+      INSERT INTO wp_ledger_entries
+        (id, transaction_id, member_id, entry_type,
+         delta_kes, balance_after_kes)
+      SELECT ?, ?, ?, 'TRANSFER_CREDIT', ?, available_balance
+      FROM wallets
+      WHERE member_id = ?
+    `).bind(
+      creditEntryId,
+      transactionId,
+      recipient.id,
+      amount,
+      recipient.id
+    ),
+
+    env.DB.prepare(`
+      UPDATE wp_transactions
+      SET status = 'COMPLETED',
+          completed_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+        AND EXISTS (
+          SELECT 1 FROM wp_ledger_entries
+          WHERE transaction_id = ?
+            AND entry_type = 'TRANSFER_DEBIT'
+        )
+        AND EXISTS (
+          SELECT 1 FROM wp_ledger_entries
+          WHERE transaction_id = ?
+            AND entry_type = 'TRANSFER_CREDIT'
+        )
+    `).bind(transactionId, transactionId, transactionId),
+
+    env.DB.prepare(`
+      DELETE FROM wp_transfer_guard
+    `)
+  ];
+
+  try {
+    await env.DB.batch(statements);
+  } catch (error) {
+    console.error("Transfer batch failed:", error);
+
+    const existing = await env.DB.prepare(`
+      SELECT response_json, status
+      FROM wp_idempotency
+      WHERE scope = ? AND idempotency_key = ?
+    `).bind(scope, idempotencyKey).first();
+
+    if (existing?.response_json) {
+      return JSON.parse(existing.response_json);
+    }
+
+    return {
+      error: "Transfer was not completed. Check your balance and transaction history before retrying."
+    };
+  }
+
+  const senderAfter = await env.DB.prepare(`
+    SELECT available_balance FROM wallets WHERE member_id = ?
+  `).bind(user.member_id).first();
+
+  const result = {
+    success: true,
+    message: "Transfer completed.",
+    reference,
+    amount_kes: amount,
+    recipient: recipient.full_name,
+    available_balance: senderAfter?.available_balance ?? null
+  };
+
+  await env.DB.prepare(`
+    UPDATE wp_idempotency
+    SET status = 'COMPLETED', response_json = ?
+    WHERE scope = ? AND idempotency_key = ?
+  `).bind(JSON.stringify(result), scope, idempotencyKey).run();
+
+  await audit(
+    env,
+    user,
+    "WALLET_TRANSFER",
+    "TRANSACTION",
+    transactionId,
+    { reference, amount_kes: amount }
+  );
+
+  return result;
+}
+
+async function transactionHistory(user, env, url) {
+  const page = Math.max(1, Number(url.searchParams.get("page") || 1));
+  const limit = Math.min(
+    50,
+    Math.max(1, Number(url.searchParams.get("limit") || 20))
+  );
+  const offset = (page - 1) * limit;
+
+  const rows = await env.DB.prepare(`
+    SELECT
+      t.id,
+      t.reference,
+      t.transaction_type,
+      t.amount_kes,
+      t.fee_kes,
+      t.status,
+      t.description,
+      t.created_at,
+      t.completed_at,
+      CASE
+        WHEN t.member_id = ? THEN 'OUT'
+        ELSE 'IN'
+      END AS direction,
+      CASE
+        WHEN t.member_id = ? THEN receiver.full_name
+        ELSE sender.full_name
+      END AS other_party
+    FROM wp_transactions t
+    LEFT JOIN members sender ON sender.id = t.member_id
+    LEFT JOIN members receiver ON receiver.id = t.counterparty_member_id
+    WHERE t.member_id = ?
+       OR t.counterparty_member_id = ?
+    ORDER BY t.created_at DESC
+    LIMIT ? OFFSET ?
+  `).bind(
+    user.member_id,
+    user.member_id,
+    user.member_id,
+    user.member_id,
+    limit,
+    offset
+  ).all();
+
+  return {
+    success: true,
+    page,
+    limit,
+    transactions: rows.results || []
+  };
+  }
