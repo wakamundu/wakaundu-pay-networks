@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wakundu-pay-networks",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "Wakaundu-pay-db",
+      "database_id": "2dbb468c-a2a3-4304-bd87-bea9cbc649b4"
+    }
+  ],
+  "vars": {
+    "DARAJA_ENV": "sandbox",
+    "ALLOWED_ORIGINS": "https://wakamundu.github.io",
+    "SESSION_TTL_SECONDS": "604800",
+    "MAX_TRANSFER_KES": "100000",
+    "MIN_TRANSFER_KES": "1"
+  }
+}
