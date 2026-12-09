@@ -1,22 +1,16 @@
+
 {
   "name": "wakundu-pay-networks",
-  "version": "1.0.0",
-  "main": "server.js",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
-    "db:generate": "prisma generate",
-    "db:migrate": "prisma migrate deploy"
-  },
-  "dependencies": {
-    "@prisma/client": "^6.19.0",
-    "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "d1:backup": "wrangler d1 export Wakaundu-pay-db --remote --output=backup.sql",
+    "d1:migrate": "wrangler d1 migrations apply Wakaundu-pay-db --remote"
   },
   "devDependencies": {
-    "prisma": "^6.19.0"
+    "wrangler": "^4.0.0"
   }
 }
